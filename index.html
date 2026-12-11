@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성경 질문 · 다국어 QR</title>
+<style>
+  :root {
+    --bg: #FAF8F3;
+    --surface: #FFFFFF;
+    --surface-sub: #F2EFE7;
+    --text: #1B1E23;
+    --text-sub: #5E6470;
+    --border: #E5DFD3;
+    --accent: #1E3A5F;
+    --accent-soft: #EBF1F8;
+    --gold: #9A6B2F;
+    --danger: #B9382C;
+    --shadow: 0 2px 10px rgba(27, 30, 35, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #13161A;
+      --surface: #1C2026;
+      --surface-sub: #252A32;
+      --text: #F0EFEA;
+      --text-sub: #A2A8B3;
+      --border: #2E343E;
+      --accent: #6BA3E8;
+      --accent-soft: #1E2D40;
+      --gold: #D4A359;
+      --danger: #E56B5E;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Hahmlet', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+  .top-actions {
+    width: 100%;
+  }
+  .search-pill-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 8px 6px 10px;
+    box-shadow: var(--shadow);
+  }
+  .search-pill-bar:focus-within {
+    border-color: var(--accent);
+  }
+  .pill-plus-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .pill-plus-btn:active {
+    background: var(--surface-sub);
+  }
+  .pill-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 6px 4px;
+    outline: none;
+  }
+  .pill-input::placeholder {
+    color: var(--text-sub);
+  }
+  .pill-go-btn {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill-go-btn { color: #0E1722; }
+  }
+  .pill-go-btn:disabled {
+    opacity: 0.6;
+  }
+  .pill-err {
+    margin: 6px 12px 0;
+    font-size: 12.5px;
+    color: var(--danger);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  @media (prefers-color-scheme: dark) {
+    .btn-primary { color: #0E1722; }
+  }
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  @media (prefers-color-scheme: dark) {
+    .chip.active { color: #0E1722; }
+  }
+  .add-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .add-panel.open { display: block; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .form-grid { grid-template-columns: 1fr 180px; }
+    .form-full { grid-column: 1 / -1; }
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge-video {
+    background: rgba(176, 125, 60, 0.14);
+    color: var(--gold);
+  }
+  .card-title {
+    margin: 0;
+    font-family: 'Hahmlet', serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .card-sub {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .summary {
+    margin: 0;
+    font-size: 13.5px;
+    white-space: pre-line;
+    background: var(--surface-sub);
+    padding: 11px 12px;
+    border-radius: 10px;
+    color: var(--text);
+  }
+  .qr-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .qr-tab {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-sub);
+    cursor: pointer;
+    text-align: center;
+  }
+  .qr-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+  }
+  .qr-canvas-wrap {
+    background: #FFFFFF;
+    padding: 10px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-canvas-wrap canvas {
+    display: block;
+    width: 176px;
+    height: 176px;
+    image-rendering: pixelated;
+  }
+  .qr-url {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    word-break: break-all;
+    text-align: center;
+    max-width: 100%;
+  }
+  .card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .card-actions .btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+  .qr-zoom-wrap {
+    background: #FFFFFF;
+    padding: 16px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+  }
+  .qr-zoom-wrap canvas {
+    display: block;
+    width: 248px;
+    height: 248px;
+    image-rendering: pixelated;
+  }
+  .btn-del {
+    color: var(--danger);
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .status-msg {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-top: 6px;
+  }
+  .simple-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .simple-modal-backdrop.open {
+    display: flex;
+  }
+  .simple-modal {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  }
+  .simple-modal-title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .simple-modal-input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 15px;
+  }
+  .simple-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .simple-modal-err {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--danger);
+  }
+  .verse-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 2px 0;
+    margin: 0;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .title-verse-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .bible-modal {
+    max-width: 520px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .bible-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .bible-modal-body {
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+    font-size: 14px;
+    line-height: 1.65;
+    flex: 1;
+    min-height: 160px;
+  }
+  .bible-verse-row {
+    margin: 0 0 8px;
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+  .bible-verse-row.hl {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    font-weight: 600;
+  }
+  .bible-verse-num {
+    font-weight: 700;
+    color: var(--accent);
+    margin-right: 6px;
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <div>
+        <h1>성경 질문 · 다국어 QR</h1>
+        <p class="subtitle">궁금한 주제를 검색해 다국어 성경 자료와 동영상 QR을 바로 나눌 수 있어요.</p>
+      </div>
+      <div class="top-actions">
+        <form class="search-pill-bar" id="inlineSearchForm">
+          <button type="button" class="pill-plus-btn" id="toggleAddBtn" title="링크 직접 추가" aria-label="링크 직접 추가">+</button>
+          <input class="pill-input" id="inlineQueryInput" type="search" enterkeyhint="search" placeholder="무엇을 알고 싶으세요?" autocomplete="off" required>
+          <button type="submit" class="pill-go-btn" id="inlineSubmitBtn">검색</button>
+        </form>
+        <div class="pill-err" id="inlineSearchErr"></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="add-panel" id="addPanel">
+    <form id="addForm" class="form-grid">
+      <div>
+        <label for="topicInput">주제</label>
+        <input id="topicInput" type="text" placeholder="예: 죽은 사람은 어떻게 되나요?" required>
+      </div>
+      <div>
+        <label for="langSelect">언어</label>
+        <select id="langSelect">
+          <option value="ko">한국어</option>
+          <option value="th">태국어</option>
+          <option value="tl">필리핀어</option>
+          <option value="zh-hans">중국어(간체)</option>
+          <option value="zh-hant">중국어(번체)</option>
+          <option value="en">영어</option>
+          <option value="ja">일본어</option>
+          <option value="vi">베트남어</option>
+          <option value="ru">러시아어</option>
+        </select>
+      </div>
+      <div class="form-full">
+        <label for="articleUrlInput">자료 링크 (비워 두면 해당 언어 워치타워 검색 링크로 QR이 만들어집니다)</label>
+        <input id="articleUrlInput" type="url" placeholder="https://www.jw.org/... 또는 https://wol.jw.org/...">
+      </div>
+      <div class="form-full">
+        <label for="videoUrlInput">관련 동영상 링크 (선택)</label>
+        <input id="videoUrlInput" type="url" placeholder="https://www.jw.org/finder?wtlocale=...">
+      </div>
+      <div class="form-full">
+        <label for="summaryInput">기초 내용 메모 (선택)</label>
+        <textarea id="summaryInput" placeholder="함께 나눌 핵심 성구나 요점을 적어 둘 수 있어요."></textarea>
+      </div>
+      <div class="form-full" style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn" id="cancelAddBtn">닫기</button>
+        <button type="submit" class="btn btn-primary">저장하고 QR 만들기</button>
+      </div>
+    </form>
+    <div class="status-msg" id="addStatus"></div>
+  </section>
+
+  <div class="chips" id="langChips"></div>
+  <main class="grid" id="cardGrid"></main>
+
+  <div class="simple-modal-backdrop" id="qrZoomBackdrop">
+    <div class="simple-modal" role="dialog" aria-modal="true" aria-labelledby="qrZoomTitle" style="text-align:center;">
+      <h2 class="simple-modal-title" id="qrZoomTitle">QR 코드</h2>
+      <div class="qr-zoom-wrap"><canvas id="qrZoomCanvas"></canvas></div>
+      <div class="simple-modal-actions" style="justify-content:center;">
+        <button type="button" class="btn btn-primary" id="qrZoomCloseBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="simple-modal-backdrop" id="linkModalBackdrop">
+    <div class="simple-modal" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+      <h2 class="simple-modal-title" id="linkModalTitle">링크 주소</h2>
+      <input class="simple-modal-input" id="linkModalInput" type="text" readonly>
+      <div class="simple-modal-err" id="linkModalMsg" style="color:var(--text-sub);">길게 눌러 복사해 주세요.</div>
+      <div class="simple-modal-actions">
+        <button type="button" class="btn btn-primary" id="linkModalCloseBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="simple-modal-backdrop" id="bibleModalBackdrop">
+    <div class="simple-modal bible-modal" role="dialog" aria-modal="true" aria-labelledby="bibleModalTitle">
+      <div class="bible-modal-head">
+        <div>
+          <h3 class="simple-modal-title" id="bibleModalTitle" style="margin:0;">신세계역 성경</h3>
+          <div class="card-sub" id="bibleModalSub"></div>
+        </div>
+        <button type="button" class="btn" id="bibleModalCloseBtn">닫기</button>
+      </div>
+      <div class="bible-modal-body" id="bibleModalBody"></div>
+      <div class="simple-modal-actions" id="bibleModalActions" style="justify-content:space-between;">
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="bibleModalCopyBtn">링크 복사</button>
+          <button type="button" class="btn btn-primary" id="bibleModalQrBtn">QR 크게 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="staticLinksPool" style="display:none;" aria-hidden="true">
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EC%97%AC%ED%98%B8%EC%99%80%EC%9D%98-%EC%A6%9D%EC%9D%B8/faq/why-dont-you-go-to-war/" href="https://www.jw.org/ko/%EC%97%AC%ED%98%B8%EC%99%80%EC%9D%98-%EC%A6%9D%EC%9D%B8/faq/why-dont-you-go-to-war/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/3%EB%B6%80/45%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/3%EB%B6%80/45%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/3%EB%B6%80/39%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/3%EB%B6%80/39%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/3%EB%B6%80/44%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/3%EB%B6%80/44%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/26%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/26%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/30%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/30%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/29%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/29%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/31%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/2%EB%B6%80/31%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/1%EB%B6%80/02%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/1%EB%B6%80/02%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/1%EB%B6%80/01%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/1%EB%B6%80/01%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/1%EB%B6%80/04%EA%B3%BC/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EC%84%9C%EC%A0%81/%ED%96%89%EB%B3%B5%ED%95%9C-%EC%82%B6%EC%9D%84-%EC%98%81%EC%9B%90%ED%9E%88-%EB%88%84%EB%A6%AC%EC%8B%AD%EC%8B%9C%EC%98%A4/1%EB%B6%80/04%EA%B3%BC/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E8%80%B6%E5%92%8C%E5%8D%8E%E8%A7%81%E8%AF%81%E4%BA%BA/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98/%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BD%A0%E4%BB%AC%E4%B8%8D%E5%8F%82%E6%88%98/" href="https://www.jw.org/cmn-hans/%E8%80%B6%E5%92%8C%E5%8D%8E%E8%A7%81%E8%AF%81%E4%BA%BA/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98/%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BD%A0%E4%BB%AC%E4%B8%8D%E5%8F%82%E6%88%98/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%833/%E7%AC%AC45%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%833/%E7%AC%AC45%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%833/%E7%AC%AC39%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%833/%E7%AC%AC39%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%833/%E7%AC%AC44%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%833/%E7%AC%AC44%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC26%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC26%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC30%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC30%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC29%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC29%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC31%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%832/%E7%AC%AC31%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%831/%E7%AC%AC2%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%831/%E7%AC%AC2%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%831/%E7%AC%AC1%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%831/%E7%AC%AC1%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%831/%E7%AC%AC4%E8%AF%BE/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E4%B9%A6%E7%B1%8D/%E7%BE%8E%E5%A5%BD%E7%94%9F%E5%91%BD/%E5%8D%95%E5%85%831/%E7%AC%AC4%E8%AF%BE/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/jehovahs-witnesses/faq/why-dont-jw-go-to-war/" href="https://www.jw.org/en/jehovahs-witnesses/faq/why-dont-jw-go-to-war/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-3/lesson-45/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-3/lesson-45/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-3/lesson-39/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-3/lesson-39/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-3/lesson-44/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-3/lesson-44/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-26/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-26/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-30/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-30/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-29/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-29/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-31/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-2/lesson-31/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-1/lesson-02/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-1/lesson-02/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-1/lesson-01/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-1/lesson-01/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/en/library/books/enjoy-life-forever/section-1/lesson-04/" href="https://www.jw.org/en/library/books/enjoy-life-forever/section-1/lesson-04/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A2%E0%B8%B0%E0%B9%82%E0%B8%AE%E0%B8%A7%E0%B8%B2/%E0%B8%84%E0%B8%B3%E0%B8%96%E0%B8%B2%E0%B8%A1/%E0%B8%97%E0%B8%B3%E0%B9%84%E0%B8%A1%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A3%E0%B9%88%E0%B8%A7%E0%B8%A1%E0%B8%AA%E0%B8%87%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A1/" href="https://www.jw.org/th/%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A2%E0%B8%B0%E0%B9%82%E0%B8%AE%E0%B8%A7%E0%B8%B2/%E0%B8%84%E0%B8%B3%E0%B8%96%E0%B8%B2%E0%B8%A1/%E0%B8%97%E0%B8%B3%E0%B9%84%E0%B8%A1%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A3%E0%B9%88%E0%B8%A7%E0%B8%A1%E0%B8%AA%E0%B8%87%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A1/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%99-3/%E0%B8%9A%E0%B8%9745/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%99-3/%E0%B8%9A%E0%B8%9745/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%99-3/%E0%B8%9A%E0%B8%9739/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%99-3/%E0%B8%9A%E0%B8%9739/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%99-3/%E0%B8%9A%E0%B8%9744/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%99-3/%E0%B8%9A%E0%B8%9744/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9726/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9726/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9730/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9730/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9729/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9729/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9731/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%992/%E0%B8%9A%E0%B8%9731/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%991/%E0%B8%9A%E0%B8%9702/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%991/%E0%B8%9A%E0%B8%9702/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%991/%E0%B8%9A%E0%B8%9701/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%991/%E0%B8%9A%E0%B8%9701/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%991/%E0%B8%9A%E0%B8%9704/" href="https://www.jw.org/th/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%86/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD/%E0%B8%8A%E0%B8%B5%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B8%E0%B8%82%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B9%84%E0%B8%9B/%E0%B8%95%E0%B8%AD%E0%B8%991/%E0%B8%9A%E0%B8%9704/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/mga-saksi-jehova/faq/bakit-hindi-sumasali-sa-digmaan/" href="https://www.jw.org/tl/mga-saksi-jehova/faq/bakit-hindi-sumasali-sa-digmaan/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-3/aralin-45/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-3/aralin-45/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-3/aralin-39/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-3/aralin-39/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-3/aralin-44/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-3/aralin-44/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-26/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-26/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-30/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-30/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-29/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-29/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-31/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-2/aralin-31/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-1/aralin-02/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-1/aralin-02/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-1/aralin-01/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-1/aralin-01/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-1/aralin-04/" href="https://www.jw.org/tl/library/aklat/masayang-buhay-magpakailanman/seksiyon-1/aralin-04/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%9C%A3%E7%BB%8F%E4%B8%8E%E7%94%9F%E6%B4%BB/%E5%9C%A3%E7%BB%8F%E9%97%AE%E7%AD%94/%E4%B8%89%E4%BD%8D%E4%B8%80%E4%BD%93/" href="https://www.jw.org/cmn-hans/%E5%9C%A3%E7%BB%8F%E4%B8%8E%E7%94%9F%E6%B4%BB/%E5%9C%A3%E7%BB%8F%E9%97%AE%E7%AD%94/%E4%B8%89%E4%BD%8D%E4%B8%80%E4%BD%93/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EB%8F%99%EC%98%81%EC%83%81/%EB%AC%B4%EC%88%98%ED%98%88-%EC%B9%98%EB%A3%8C-%EC%9D%98%EB%A3%8C%EA%B3%84%EA%B0%80-%EB%8F%84%EC%A0%84%EC%97%90-%EC%9D%91%ED%95%98%EB%8B%A4/" href="https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/%EB%8F%99%EC%98%81%EC%83%81/%EB%AC%B4%EC%88%98%ED%98%88-%EC%B9%98%EB%A3%8C-%EC%9D%98%EB%A3%8C%EA%B3%84%EA%B0%80-%EB%8F%84%EC%A0%84%EC%97%90-%EC%9D%91%ED%95%98%EB%8B%A4/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ko/%EC%97%AC%ED%98%B8%EC%99%80%EC%9D%98-%EC%A6%9D%EC%9D%B8/%EB%B0%A9%EB%AC%B8-%EC%8B%A0%EC%B2%AD%ED%95%98%EA%B8%B0/%EB%8F%99%EC%98%81%EC%83%81-%EC%84%B1%EA%B2%BD-%EA%B3%B5%EB%B6%80/" href="https://www.jw.org/ko/%EC%97%AC%ED%98%B8%EC%99%80%EC%9D%98-%EC%A6%9D%EC%9D%B8/%EB%B0%A9%EB%AC%B8-%EC%8B%A0%EC%B2%AD%ED%95%98%EA%B8%B0/%EB%8F%99%EC%98%81%EC%83%81-%EC%84%B1%EA%B2%BD-%EA%B3%B5%EB%B6%80/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/magasin/wp20121101/bakit-hinahayaan-ng-diyos-pagdurusa/" href="https://www.jw.org/tl/library/magasin/wp20121101/bakit-hinahayaan-ng-diyos-pagdurusa/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/tl/library/video/Magandang-Balita-Mula-sa-Diyos-Video/video-bakit-pagdurusa/" href="https://www.jw.org/tl/library/video/Magandang-Balita-Mula-sa-Diyos-Video/video-bakit-pagdurusa/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E5%BD%B1%E7%89%87/%E6%9D%A5%E8%87%AA%E4%B8%8A%E5%B8%9D%E7%9A%84%E5%A5%BD%E6%B6%88%E6%81%AF%E7%B3%BB%E5%88%97%E5%BD%B1%E7%89%87/%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%B9%E8%AE%B8%E8%8B%A6%E9%9A%BE%E7%9F%AD%E7%89%87/" href="https://www.jw.org/cmn-hans/%E5%A4%9A%E5%AA%92%E4%BD%93%E5%9B%BE%E4%B9%A6%E9%A6%86/%E5%BD%B1%E7%89%87/%E6%9D%A5%E8%87%AA%E4%B8%8A%E5%B8%9D%E7%9A%84%E5%A5%BD%E6%B6%88%E6%81%AF%E7%B3%BB%E5%88%97%E5%BD%B1%E7%89%87/%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%B9%E8%AE%B8%E8%8B%A6%E9%9A%BE%E7%9F%AD%E7%89%87/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/open?wtlocale=KO&amp;amp;amp;docid=502012232" href="https://www.jw.org/open?wtlocale=KO&amp;amp;amp;docid=502012232">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E8%81%96%E6%9B%B8%E3%81%AE%E6%95%99%E3%81%88/%E8%B3%AA%E5%95%8F/%E4%B8%89%E4%BD%8D%E4%B8%80%E4%BD%93/" href="https://www.jw.org/ja/%E8%81%96%E6%9B%B8%E3%81%AE%E6%95%99%E3%81%88/%E8%B3%AA%E5%95%8F/%E4%B8%89%E4%BD%8D%E4%B8%80%E4%BD%93/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%82%A8%E3%83%9B%E3%83%90%E3%81%AE%E8%A8%BC%E4%BA%BA/%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F/%E6%88%A6%E4%BA%89%E3%81%AB%E8%A1%8C%E3%81%8B%E3%81%AA%E3%81%84%E3%81%AE%E3%81%AF%E3%81%AA%E3%81%9C%E3%81%8B/" href="https://www.jw.org/ja/%E3%82%A8%E3%83%9B%E3%83%90%E3%81%AE%E8%A8%BC%E4%BA%BA/%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F/%E6%88%A6%E4%BA%89%E3%81%AB%E8%A1%8C%E3%81%8B%E3%81%AA%E3%81%84%E3%81%AE%E3%81%AF%E3%81%AA%E3%81%9C%E3%81%8B/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B33/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B345/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B33/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B345/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B33/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B339/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B33/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B339/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B33/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B344/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B33/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B344/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B326/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B326/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B330/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B330/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B329/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B329/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B331/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B32/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B331/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B31/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B302/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B31/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B302/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B31/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B301/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B31/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B301/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B31/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B304/" href="https://www.jw.org/ja/%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%83%BC/%E6%9B%B8%E7%B1%8D/%E3%81%84%E3%81%A4%E3%81%BE%E3%81%A7%E3%82%82%E5%B9%B8%E3%81%9B%E3%81%AB%E6%9A%AE%E3%82%89%E3%81%9B%E3%81%BE%E3%81%99/%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B31/%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B304/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/nhan-chung-giehova/cau-hoi-thuong-gap/tai-sao-khong-chien-tranh/" href="https://www.jw.org/vi/nhan-chung-giehova/cau-hoi-thuong-gap/tai-sao-khong-chien-tranh/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-3/bai-45/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-3/bai-45/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-3/bai-39/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-3/bai-39/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-3/bai-44/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-3/bai-44/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-26/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-26/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-30/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-30/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-29/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-29/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-31/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-2/bai-31/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-1/bai-02/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-1/bai-02/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-1/bai-01/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-1/bai-01/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-1/bai-04/" href="https://www.jw.org/vi/thu-vien/sach/vui-song-mai-mai/phan-1/bai-04/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D1%81%D0%B2%D0%B8%D0%B4%D0%B5%D1%82%D0%B5%D0%BB%D0%B8-%D0%B8%D0%B5%D0%B3%D0%BE%D0%B2%D1%8B/%D1%87%D0%B0%D1%81%D1%82%D0%BE-%D0%B7%D0%B0%D0%B4%D0%B0%D0%B2%D0%B0%D0%B5%D0%BC%D1%8B%D0%B5-%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B/%D0%BF%D0%BE%D1%87%D0%B5%D0%BC%D1%83-%D0%B2%D1%8B-%D0%BE%D1%82%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%D0%B5%D1%81%D1%8C-%D0%B2%D0%BE%D0%B5%D0%B2%D0%B0%D1%82%D1%8C/" href="https://www.jw.org/ru/%D1%81%D0%B2%D0%B8%D0%B4%D0%B5%D1%82%D0%B5%D0%BB%D0%B8-%D0%B8%D0%B5%D0%B3%D0%BE%D0%B2%D1%8B/%D1%87%D0%B0%D1%81%D1%82%D0%BE-%D0%B7%D0%B0%D0%B4%D0%B0%D0%B2%D0%B0%D0%B5%D0%BC%D1%8B%D0%B5-%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B/%D0%BF%D0%BE%D1%87%D0%B5%D0%BC%D1%83-%D0%B2%D1%8B-%D0%BE%D1%82%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%D0%B5%D1%81%D1%8C-%D0%B2%D0%BE%D0%B5%D0%B2%D0%B0%D1%82%D1%8C/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-3/%D1%83%D1%80%D0%BE%D0%BA-45/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-3/%D1%83%D1%80%D0%BE%D0%BA-45/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-3/%D1%83%D1%80%D0%BE%D0%BA-39/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-3/%D1%83%D1%80%D0%BE%D0%BA-39/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-3/%D1%83%D1%80%D0%BE%D0%BA-44/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-3/%D1%83%D1%80%D0%BE%D0%BA-44/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-26/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-26/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-30/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-30/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-29/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-29/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-31/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-2/%D1%83%D1%80%D0%BE%D0%BA-31/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-1/%D1%83%D1%80%D0%BE%D0%BA-2/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-1/%D1%83%D1%80%D0%BE%D0%BA-2/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-1/%D1%83%D1%80%D0%BE%D0%BA-1/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-1/%D1%83%D1%80%D0%BE%D0%BA-1/">자료 열기</a>
+    <a class="btn" data-static-href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-1/%D1%83%D1%80%D0%BE%D0%BA-4/" href="https://www.jw.org/ru/%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8/%D1%80%D0%B0%D0%B4%D1%83%D0%B9%D1%82%D0%B5%D1%81%D1%8C-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81-%D0%B8-%D0%B2%D0%B5%D1%87%D0%BD%D0%BE/%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB-1/%D1%83%D1%80%D0%BE%D0%BA-4/">자료 열기</a>
+  </div>
+</div>
+
+<script>
+/* Compact, self-contained QR Code Generator (Byte mode, Version 1-14, ECC Level M) */
+const MiniQR = (() => {
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let v = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = v; EXP[i + 255] = v; LOG[v] = i;
+    v = (v << 1) ^ (v & 128 ? 0x11d : 0);
+  }
+  function mul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }
+  function polyMul(p, q) {
+    const r = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++)
+      for (let j = 0; j < q.length; j++) r[i + j] ^= mul(p[i], q[j]);
+    return r;
+  }
+  function rsGen(deg) {
+    let g = new Uint8Array([1]);
+    for (let i = 0; i < deg; i++) g = polyMul(g, new Uint8Array([1, EXP[i]]));
+    return g;
+  }
+  function rsRem(data, ecLen) {
+    const gen = rsGen(ecLen);
+    const res = new Uint8Array(data.length + ecLen);
+    res.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const f = res[i];
+      if (!f) continue;
+      for (let j = 0; j < gen.length; j++) res[i + j] ^= mul(gen[j], f);
+    }
+    return res.slice(data.length);
+  }
+  // Version specs for ECC M: [totalDataBytes, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data]
+  const SPECS = {
+    1:[16,10,1,16,0,0], 2:[28,16,1,28,0,0], 3:[44,26,1,44,0,0],
+    4:[64,18,2,32,0,0], 5:[86,24,2,43,0,0], 6:[108,16,4,27,0,0],
+    7:[124,18,4,31,0,0], 8:[154,22,2,38,2,39], 9:[182,22,3,36,2,37],
+    10:[216,26,4,43,1,44], 11:[254,30,1,50,4,51], 12:[290,22,6,36,2,37],
+    13:[334,22,8,37,1,38], 14:[365,24,4,40,5,41],
+    15:[415,24,5,41,5,42], 16:[453,28,7,45,3,46], 17:[507,28,10,46,1,47],
+    18:[563,26,9,43,4,44], 19:[627,26,3,44,11,45], 20:[669,26,3,41,13,42],
+    21:[714,26,17,42,0,0], 22:[782,28,17,46,0,0],
+    23:[860,28,4,47,14,48], 24:[914,28,6,45,14,46], 25:[1000,28,8,47,13,48],
+    26:[1062,28,19,46,4,47], 27:[1128,28,22,45,3,46], 28:[1193,28,3,45,23,46],
+    29:[1267,28,21,45,7,46], 30:[1373,28,19,47,10,48], 31:[1455,28,2,46,29,47],
+    32:[1541,28,10,46,23,47], 33:[1631,28,14,46,21,47], 34:[1725,28,14,46,23,47],
+    35:[1812,28,12,47,26,48], 36:[1914,28,6,47,34,48], 37:[1992,28,29,46,14,47],
+    38:[2102,28,13,46,32,47], 39:[2216,28,40,47,7,48], 40:[2334,28,18,47,31,48]
+  };
+  const ALIGN = {
+    1:[], 2:[6,18], 3:[6,22], 4:[6,26], 5:[6,30], 6:[6,34],
+    7:[6,22,38], 8:[6,24,42], 9:[6,26,46], 10:[6,28,50],
+    11:[6,30,54], 12:[6,32,58], 13:[6,34,62], 14:[6,26,46,66],
+    15:[6,26,48,70], 16:[6,26,50,74], 17:[6,30,54,78],
+    18:[6,30,56,82], 19:[6,30,58,86], 20:[6,34,62,90],
+    21:[6,28,50,72,94], 22:[6,26,50,74,98],
+    23:[6,30,54,78,102], 24:[6,28,54,80,106], 25:[6,32,58,84,110],
+    26:[6,30,58,86,114], 27:[6,34,62,90,118], 28:[6,26,50,74,98,122],
+    29:[6,30,54,78,102,126], 30:[6,26,52,78,104,130], 31:[6,30,56,82,108,134],
+    32:[6,34,60,86,112,138], 33:[6,30,58,86,114,142], 34:[6,34,62,90,118,146],
+    35:[6,30,54,78,102,126,150], 36:[6,24,50,76,102,128,154], 37:[6,28,54,80,106,132,158],
+    38:[6,32,58,84,110,136,162], 39:[6,26,54,82,110,138,166], 40:[6,30,58,86,114,142,170]
+  };
+  function makeMatrix(text) {
+    const bytes = new TextEncoder().encode(text);
+    let ver = 1;
+    for (; ver <= 40; ver++) {
+      const cap = SPECS[ver][0];
+      const hdr = ver < 10 ? 2 : 3;
+      if (bytes.length + hdr <= cap) break;
+    }
+    if (ver > 40) ver = 40;
+    const [totalData, ecLen, g1B, g1D, g2B, g2D] = SPECS[ver];
+    const bits = [];
+    const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    push(0b0100, 4);
+    push(bytes.length, ver < 10 ? 8 : 16);
+    for (const b of bytes) push(b, 8);
+    if (bits.length + 4 <= totalData * 8) push(0, 4);
+    while (bits.length % 8) bits.push(0);
+    const data = new Uint8Array(totalData);
+    for (let i = 0; i < bits.length / 8; i++) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+      data[i] = b;
+    }
+    let pad = 0;
+    for (let i = bits.length / 8; i < totalData; i++) data[i] = (pad++ & 1) ? 0x11 : 0xec;
+
+    const blocks = [];
+    const ecs = [];
+    let idx = 0;
+    for (let i = 0; i < g1B; i++) { const bl = data.slice(idx, idx + g1D); idx += g1D; blocks.push(bl); ecs.push(rsRem(bl, ecLen)); }
+    for (let i = 0; i < g2B; i++) { const bl = data.slice(idx, idx + g2D); idx += g2D; blocks.push(bl); ecs.push(rsRem(bl, ecLen)); }
+
+    const finalBits = [];
+    const maxD = Math.max(g1D, g2D);
+    for (let i = 0; i < maxD; i++)
+      for (const bl of blocks) if (i < bl.length) for (let b = 7; b >= 0; b--) finalBits.push((bl[i] >> b) & 1);
+    for (let i = 0; i < ecLen; i++)
+      for (const ec of ecs) for (let b = 7; b >= 0; b--) finalBits.push((ec[i] >> b) & 1);
+
+    const n = ver * 4 + 17;
+    const mat = Array.from({ length: n }, () => new Int8Array(n).fill(-1));
+    const fixed = Array.from({ length: n }, () => new Uint8Array(n));
+    const setF = (r, c, v) => { if (r >= 0 && r < n && c >= 0 && c < n) { mat[r][c] = v; fixed[r][c] = 1; } };
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++)
+        for (let c = -1; c <= 7; c++) {
+          const inB = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const on = inB && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setF(r0 + r, c0 + c, on ? 1 : 0);
+        }
+    };
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    const ap = ALIGN[ver];
+    for (const r0 of ap) for (const c0 of ap) {
+      if (fixed[r0][c0]) continue;
+      for (let dr = -2; dr <= 2; dr++)
+        for (let dc = -2; dc <= 2; dc++)
+          setF(r0 + dr, c0 + dc, (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc)) ? 1 : 0);
+    }
+    for (let i = 8; i < n - 8; i++) { setF(6, i, i % 2 === 0 ? 1 : 0); setF(i, 6, i % 2 === 0 ? 1 : 0); }
+    setF(n - 8, 8, 1);
+    for (let i = 0; i < 9; i++) {
+      if (!fixed[8][i]) fixed[8][i] = 1;
+      if (!fixed[i][8]) fixed[i][8] = 1;
+    }
+    for (let i = 0; i < 8; i++) { fixed[8][n - 1 - i] = 1; fixed[n - 1 - i][8] = 1; }
+    if (ver >= 7) {
+      let vInfo = ver << 12;
+      let g = 0x1f25;
+      for (let i = 17; i >= 12; i--) if ((vInfo >> i) & 1) vInfo ^= g << (i - 12);
+      const vb = (ver << 12) | vInfo;
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >> i) & 1;
+        setF(Math.floor(i / 3), n - 11 + (i % 3), bit);
+        setF(n - 11 + (i % 3), Math.floor(i / 3), bit);
+      }
+    }
+    let bi = 0, dir = -1;
+    for (let col = n - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let row = dir < 0 ? n - 1 : 0; dir < 0 ? row >= 0 : row < n; row += dir) {
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!fixed[row][c]) {
+            const bit = bi < finalBits.length ? finalBits[bi++] : 0;
+            const mask = ((row + c) % 2 === 0) ? 1 : 0;
+            mat[row][c] = bit ^ mask;
+          }
+        }
+      }
+      dir = -dir;
+    }
+    // Format info: ECC M (00), Mask 0 (000) -> BCH(15,5) ^ 0x5412, MSB(bit 14) -> LSB(bit 0)
+    let fmt = 0b00000 << 10;
+    let fg = 0x537;
+    for (let i = 14; i >= 10; i--) if ((fmt >> i) & 1) fmt ^= fg << (i - 10);
+    fmt = ((0b00000 << 10) | fmt) ^ 0x5412;
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >> (14 - i)) & 1;
+      if (i < 6) mat[8][i] = bit;
+      else if (i === 6) mat[8][7] = bit;
+      else if (i === 7) mat[8][8] = bit;
+      else mat[8][n - 15 + i] = bit;
+      if (i < 7) mat[n - 1 - i][8] = bit;
+      else if (i === 7) mat[8][8] = bit;
+      else if (i === 8) mat[7][8] = bit;
+      else mat[14 - i][8] = bit;
+    }
+    return mat;
+  }
+  function draw(canvas, text) {
+    const mat = makeMatrix(text);
+    const n = mat.length;
+    const scale = 6;
+    const quiet = 4;
+    const size = (n + quiet * 2) * scale;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++)
+        if (mat[r][c] === 1)
+          ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+  }
+  return { draw };
+})();
+
+let allItems = (window.initialData && window.initialData.items) ? window.initialData.items : [];
+let activeLang = "전체";
+const activeTabByItem = {};
+
+function renderChips() {
+  const langs = ["전체", ...new Set(allItems.map(i => i.lang))];
+  const wrap = document.getElementById("langChips");
+  wrap.innerHTML = "";
+  langs.forEach(lang => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (activeLang === lang ? " active" : "");
+    btn.textContent = lang;
+    btn.addEventListener("click", () => {
+      activeLang = lang;
+      renderChips();
+      renderCards();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderCards() {
+  const grid = document.getElementById("cardGrid");
+  const staticPool = document.getElementById("staticLinksPool");
+  grid.querySelectorAll("a[data-static-href]").forEach(a => staticPool.appendChild(a));
+  grid.innerHTML = "";
+  const list = activeLang === "전체" ? allItems : allItems.filter(i => i.lang === activeLang);
+  list.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const left = document.createElement("div");
+
+    const badges = document.createElement("div");
+    badges.className = "badges";
+    const langBadge = document.createElement("span");
+    langBadge.className = "badge";
+    langBadge.textContent = item.lang;
+    badges.appendChild(langBadge);
+    if (item.video_url) {
+      const vBadge = document.createElement("span");
+      vBadge.className = "badge badge-video";
+      vBadge.textContent = "동영상 포함";
+      badges.appendChild(vBadge);
+    }
+    left.appendChild(badges);
+
+    const title = document.createElement("h2");
+    title.className = "card-title";
+    if (/^[가-힣A-Za-z0-9\s]+\d+\s*[:장]\s*\d+/.test(item.topic || "")) {
+      const tb = document.createElement("button");
+      tb.type = "button";
+      tb.className = "title-verse-btn";
+      tb.textContent = item.topic;
+      tb.addEventListener("click", () => openBibleReader(item.topic, item.lang_code));
+      title.appendChild(tb);
+    } else {
+      title.textContent = item.topic;
+    }
+    left.appendChild(title);
+
+    const sub = document.createElement("p");
+    sub.className = "card-sub";
+    sub.textContent = item.source_title || item.article_title;
+    left.appendChild(sub);
+
+    head.appendChild(left);
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn btn-del";
+    delBtn.textContent = "삭제";
+    delBtn.addEventListener("click", () => deleteItem(item.id));
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    if (item.summary) {
+      const sum = document.createElement("div");
+      sum.className = "summary";
+      renderSummaryWithVerseLinks(sum, item.summary, item.lang_code);
+      card.appendChild(sum);
+    }
+
+    const mode = activeTabByItem[item.id] || "article";
+    if (item.video_url) {
+      const tabs = document.createElement("div");
+      tabs.className = "qr-tabs";
+      const t1 = document.createElement("button");
+      t1.type = "button";
+      t1.className = "qr-tab" + (mode === "article" ? " active" : "");
+      t1.textContent = "기초 자료 QR";
+      t1.addEventListener("click", () => { activeTabByItem[item.id] = "article"; renderCards(); });
+      const t2 = document.createElement("button");
+      t2.type = "button";
+      t2.className = "qr-tab" + (mode === "video" ? " active" : "");
+      t2.textContent = "동영상 QR";
+      t2.addEventListener("click", () => { activeTabByItem[item.id] = "video"; renderCards(); });
+      tabs.appendChild(t1);
+      tabs.appendChild(t2);
+      card.appendChild(tabs);
+    }
+
+    const targetUrl = (mode === "video" && item.video_url) ? item.video_url : item.article_url;
+    const targetTitle = (mode === "video" && item.video_url) ? (item.video_title || "동영상") : (item.article_title || item.topic);
+
+    const qrBox = document.createElement("div");
+    qrBox.className = "qr-box";
+
+    const cWrap = document.createElement("div");
+    cWrap.className = "qr-canvas-wrap";
+    const canvas = document.createElement("canvas");
+    try { MiniQR.draw(canvas, targetUrl); } catch (e) {}
+    cWrap.appendChild(canvas);
+    qrBox.appendChild(cWrap);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    if (targetUrl) {
+      const openLink = document.createElement("a");
+      openLink.className = "btn";
+      openLink.href = targetUrl;
+      openLink.target = "_blank";
+      openLink.rel = "noopener noreferrer";
+      openLink.textContent = "자료 열기";
+      actions.appendChild(openLink);
+    }
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn";
+    copyBtn.textContent = "링크 복사";
+    copyBtn.addEventListener("click", () => copyOrShowLink(targetUrl, copyBtn));
+    actions.appendChild(copyBtn);
+
+    const zoomBtn = document.createElement("button");
+    zoomBtn.type = "button";
+    zoomBtn.className = "btn";
+    zoomBtn.textContent = "QR 크게 보기";
+    zoomBtn.addEventListener("click", () => openQrZoom(item.topic, targetUrl));
+    actions.appendChild(zoomBtn);
+
+    const saveBtn = document.createElement("a");
+    saveBtn.className = "btn btn-primary";
+    saveBtn.download = `${item.lang_code}-${mode}-qr.png`;
+    saveBtn.href = "#";
+    saveBtn.textContent = "QR 저장 · 공유";
+    saveBtn.addEventListener("click", (e) => {
+      try {
+        saveBtn.href = canvas.toDataURL("image/png");
+      } catch (err) {
+        e.preventDefault();
+      }
+    });
+    actions.appendChild(saveBtn);
+
+    qrBox.appendChild(actions);
+    card.appendChild(qrBox);
+    grid.appendChild(card);
+  });
+}
+
+async function deleteItem(id) {
+  try {
+    const res = await fetch("api/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      allItems = data.items;
+      if (activeLang !== "전체" && !allItems.some(i => i.lang === activeLang)) {
+        activeLang = "전체";
+      }
+      renderChips();
+      renderCards();
+    }
+  } catch (e) {}
+}
+
+const qrZoomBackdrop = document.getElementById("qrZoomBackdrop");
+const qrZoomTitle = document.getElementById("qrZoomTitle");
+const qrZoomCanvas = document.getElementById("qrZoomCanvas");
+document.getElementById("qrZoomCloseBtn").addEventListener("click", () => {
+  qrZoomBackdrop.classList.remove("open");
+});
+qrZoomBackdrop.addEventListener("click", (e) => {
+  if (e.target === qrZoomBackdrop) qrZoomBackdrop.classList.remove("open");
+});
+function openQrZoom(title, url) {
+  qrZoomTitle.textContent = title || "QR 코드";
+  try { MiniQR.draw(qrZoomCanvas, url); } catch (e) {}
+  qrZoomBackdrop.classList.add("open");
+}
+
+const linkModalBackdrop = document.getElementById("linkModalBackdrop");
+const linkModalInput = document.getElementById("linkModalInput");
+document.getElementById("linkModalCloseBtn").addEventListener("click", () => {
+  linkModalBackdrop.classList.remove("open");
+});
+linkModalBackdrop.addEventListener("click", (e) => {
+  if (e.target === linkModalBackdrop) linkModalBackdrop.classList.remove("open");
+});
+async function copyOrShowLink(url, btn) {
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch (e) {
+      copied = false;
+    }
+  }
+  if (!copied) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, url.length);
+      copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {
+      copied = false;
+    }
+  }
+  if (copied) {
+    const prev = btn.textContent;
+    btn.textContent = "복사됨!";
+    setTimeout(() => { btn.textContent = prev; }, 1500);
+  } else {
+    linkModalInput.value = url;
+    linkModalBackdrop.classList.add("open");
+    setTimeout(() => {
+      linkModalInput.focus();
+      linkModalInput.select();
+    }, 50);
+  }
+}
+
+function renderSummaryWithVerseLinks(container, text, langCode) {
+  const lines = (text || "").split("\n");
+  lines.forEach((line, idx) => {
+    const m = line.match(/^(\d+\.\s*)?([가-힣0-9\s]+?\s+\d{1,3}:\d{1,3}(?:[-~,]\s*\d{1,3})*)$/);
+    if (m) {
+      if (m[1]) container.appendChild(document.createTextNode(m[1]));
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "verse-link-btn";
+      btn.textContent = m[2] + " 📖";
+      btn.addEventListener("click", () => openBibleReader(m[2], langCode));
+      container.appendChild(btn);
+    } else {
+      container.appendChild(document.createTextNode(line));
+    }
+    if (idx < lines.length - 1) container.appendChild(document.createTextNode("\n"));
+  });
+}
+
+const bibleModalBackdrop = document.getElementById("bibleModalBackdrop");
+const bibleModalTitle = document.getElementById("bibleModalTitle");
+const bibleModalSub = document.getElementById("bibleModalSub");
+const bibleModalBody = document.getElementById("bibleModalBody");
+const bibleModalCopyBtn = document.getElementById("bibleModalCopyBtn");
+const bibleModalQrBtn = document.getElementById("bibleModalQrBtn");
+let currentBibleUrl = "";
+let currentBibleTitle = "";
+
+document.getElementById("bibleModalCloseBtn").addEventListener("click", () => {
+  bibleModalBackdrop.classList.remove("open");
+});
+bibleModalBackdrop.addEventListener("click", (e) => {
+  if (e.target === bibleModalBackdrop) bibleModalBackdrop.classList.remove("open");
+});
+bibleModalCopyBtn.addEventListener("click", () => {
+  if (currentBibleUrl) copyOrShowLink(currentBibleUrl, bibleModalCopyBtn);
+});
+bibleModalQrBtn.addEventListener("click", () => {
+  if (currentBibleUrl) openQrZoom(currentBibleTitle, currentBibleUrl);
+});
+
+async function openBibleReader(refText, langCode) {
+  bibleModalTitle.textContent = refText;
+  bibleModalSub.textContent = "신세계역 성경 불러오는 중...";
+  bibleModalBody.innerHTML = "<p style='color:var(--text-sub);margin:0;'>성경 장 본문을 불러오고 있어요...</p>";
+  currentBibleUrl = "";
+  currentBibleTitle = refText;
+  bibleModalBackdrop.classList.add("open");
+  try {
+    const qs = new URLSearchParams({ ref: refText, lang_code: langCode || "ko" });
+    const res = await fetch("api/bible-chapter?" + qs.toString());
+    const data = await res.json();
+    if (!data.ok) {
+      bibleModalSub.textContent = "";
+      bibleModalBody.innerHTML = `<p style='color:var(--danger);margin:0;'>${data.error || "불러오지 못했어요."}</p>`;
+      return;
+    }
+    bibleModalTitle.textContent = `${data.title} (${data.lang})`;
+    bibleModalSub.textContent = data.ref;
+    currentBibleUrl = data.url || "";
+    currentBibleTitle = data.ref;
+    bibleModalBody.innerHTML = "";
+    let hlEl = null;
+    const hlSet = new Set(data.highlight || []);
+    (data.verses || []).forEach(v => {
+      const p = document.createElement("p");
+      p.className = "bible-verse-row" + (hlSet.has(v.num) ? " hl" : "");
+      const num = document.createElement("span");
+      num.className = "bible-verse-num";
+      num.textContent = v.num;
+      p.appendChild(num);
+      p.appendChild(document.createTextNode(v.text));
+      bibleModalBody.appendChild(p);
+      if (hlSet.has(v.num) && !hlEl) hlEl = p;
+    });
+    if (hlEl) {
+      setTimeout(() => hlEl.scrollIntoView({ block: "center", behavior: "smooth" }), 80);
+    }
+  } catch (err) {
+    bibleModalSub.textContent = "";
+    bibleModalBody.innerHTML = "<p style='color:var(--danger);margin:0;'>보기 전용 링크에서는 성경 본문을 불러올 수 없어요. 피클 앱에서 열어 주세요.</p>";
+  }
+}
+
+document.getElementById("toggleAddBtn").addEventListener("click", () => {
+  document.getElementById("addPanel").classList.toggle("open");
+});
+
+const inlineInput = document.getElementById("inlineQueryInput");
+const inlineErr = document.getElementById("inlineSearchErr");
+const inlineSubmitBtn = document.getElementById("inlineSubmitBtn");
+
+document.getElementById("inlineSearchForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = inlineInput.value.trim();
+  if (!q) return;
+  inlineErr.textContent = "";
+  inlineSubmitBtn.disabled = true;
+  inlineSubmitBtn.textContent = "찾는 중...";
+  try {
+    const res = await fetch("api/quick-search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      allItems = data.items;
+      inlineInput.value = "";
+      inlineInput.blur();
+      activeLang = "전체";
+      renderChips();
+      renderCards();
+    } else {
+      inlineErr.textContent = data.error || "찾지 못했어요.";
+    }
+  } catch (err) {
+    inlineErr.textContent = "보기 전용 링크에서는 사용할 수 없어요. 피클 앱에서 열어 주세요.";
+  } finally {
+    inlineSubmitBtn.disabled = false;
+    inlineSubmitBtn.textContent = "검색";
+  }
+});
+document.getElementById("cancelAddBtn").addEventListener("click", () => {
+  document.getElementById("addPanel").classList.remove("open");
+});
+
+document.getElementById("addForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = document.getElementById("addStatus");
+  status.textContent = "저장하고 QR 코드를 만드는 중이에요...";
+  const payload = {
+    topic: document.getElementById("topicInput").value,
+    lang_code: document.getElementById("langSelect").value,
+    article_url: document.getElementById("articleUrlInput").value,
+    video_url: document.getElementById("videoUrlInput").value,
+    summary: document.getElementById("summaryInput").value
+  };
+  try {
+    const res = await fetch("api/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.ok) {
+      allItems = data.items;
+      document.getElementById("addForm").reset();
+      document.getElementById("addPanel").classList.remove("open");
+      status.textContent = "";
+      activeLang = "전체";
+      renderChips();
+      renderCards();
+    } else {
+      status.textContent = data.error || "저장하지 못했어요.";
+    }
+  } catch (err) {
+    status.textContent = "보기 전용 링크에서는 새 항목을 저장할 수 없어요. 피클 앱에서 열어 주세요.";
+  }
+});
+
+async function refreshFromBackend() {
+  try {
+    const res = await fetch("api/load");
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.items) {
+        allItems = data.items;
+        renderChips();
+        renderCards();
+      }
+    }
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshFromBackend();
+});
+
+renderChips();
+renderCards();
+if (!allItems.length) refreshFromBackend();
+</script>
+</body>
+</html>
