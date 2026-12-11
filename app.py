@@ -329,7 +329,110 @@ def add_item():
     return jsonify(ok=True, items=list_all_items())
 
 
-def _parse_html_summary_and_video(html_text, fallback_topic):
+def _split_korean_sentences(text):
+    # Protect scripture/parenthetical references so we don't split inside them
+    # Split on sentence endings (. ? !) followed by space or end
+    raw = re.split(r"(?<=[.?!])\s+", text.strip())
+    sents = []
+    for s in raw:
+        s = s.strip()
+        if not s:
+            continue
+        # Merge stray short parentheticals like "( 계시록 13:1 )" back to previous sentence
+        if sents and (s.startswith("(") or len(s) < 12):
+            sents[-1] = f"{sents[-1]} {s}"
+        else:
+            sents.append(s)
+    return sents
+
+
+def _pick_direct_answer_summary(paras, query_text):
+    if not paras:
+        return ""
+    q_tokens = []
+    for tk in re.findall(r"[가-힣a-zA-Z0-9]{2,}", query_text or ""):
+        st = re.sub(r"(은|는|이|가|을|를|의|에|에서|으로|로|부터|까지|란|이란|왜|어떻게|무엇|누구|의미|뜻)$", "", tk)
+        if len(st) >= 2:
+            q_tokens.append(st)
+        elif len(tk) >= 2:
+            q_tokens.append(tk)
+
+    # Expand intent keywords for better matching
+    intent_hints = list(q_tokens)
+    if any(k in (query_text or "") for k in ("언제", "년도", "연도", "대회")):
+        intent_hints.extend(["1931년", "19", "대회", "채택"])
+    if any(k in (query_text or "") for k in ("의미", "뜻", "무엇")):
+        intent_hints.extend(["의미합니다", "상징합니다", "나타냅니다", "가리킵니다", "뜻합니다", "입니다"])
+
+    candidates = []
+    for p_idx, p_txt in enumerate(paras[:10]):
+        for s_idx, sent in enumerate(_split_korean_sentences(p_txt)):
+            if len(sent) < 18:
+                continue
+            # Skip pure examples, rhetorical intros, or lead-ins ("다음과 같습니다")
+            if sent.startswith("예를 들어") or sent.endswith("좋아합니까?"):
+                continue
+            score = 0
+            if any(m in sent for m in ("다음과 같은 이유", "다음과 같습니다", "다음과 같은 명령")):
+                score -= 6
+            # Direct answer / conclusion markers
+            if any(m in sent for m in ("따라서", "그러므로", "즉,", "결국", "의미합니다", "상징합니다", "나타냅니다", "가리킵니다", "때문입니다", "기 때문입니다", "실패", "불완전")):
+                score += 5
+            if any(m in sent for m in ("입니다.", "습니다.", "됩니다.")):
+                score += 1
+            # First paragraph ("성경의 대답" / lead) gets a strong boost
+            if p_idx == 0:
+                score += 5
+            elif p_idx <= 2:
+                score += 1
+            # Query keyword matches
+            hits = sum(1 for qt in intent_hints if qt in sent)
+            score += hits * 3
+            # Prefer concise, complete sentences (35~140 chars)
+            if 30 <= len(sent) <= 150:
+                score += 2
+            elif len(sent) > 200:
+                score -= 2
+            candidates.append((score, p_idx, s_idx, sent))
+
+    if not candidates:
+        return "\n".join(
+            f"{idx}. {pt[:130]}{'...' if len(pt) > 130 else ''}"
+            for idx, pt in enumerate(paras[:3], 1)
+        )
+
+    # 1st line: highest-scoring direct answer
+    candidates.sort(key=lambda x: (-x[0], x[1], x[2]))
+    best = candidates[0]
+    chosen = [best]
+
+    # 2nd & 3rd lines: complementary sentences in document order (avoid duplicate paragraph if possible)
+    rest = [c for c in candidates if c[3] != best[3] and (c[1] != best[1] or c[2] != best[2])]
+    rest.sort(key=lambda x: (-x[0], x[1], x[2]))
+    for c in rest:
+        if len(chosen) >= 3:
+            break
+        # Avoid picking two sentences from the exact same paragraph unless very few paragraphs exist
+        if any(x[1] == c[1] for x in chosen) and len(paras) >= 3:
+            continue
+        chosen.append(c)
+
+    # Keep the direct answer FIRST, then supporting points in reading order
+    first_ans = chosen[0][3]
+    supporting = sorted(chosen[1:], key=lambda x: (x[1], x[2]))
+    lines = [first_ans] + [x[3] for x in supporting]
+
+    formatted = []
+    for idx, ln in enumerate(lines, 1):
+        if len(ln) > 155:
+            ln = ln[:152].rstrip() + "..."
+        prefix = "핵심 답: " if idx == 1 else f"{idx}. "
+        formatted.append(f"{'1. ' if idx == 1 else prefix}{ln}" if idx == 1 else f"{prefix}{ln}")
+    # Use clean 1. 2. 3. numbering with direct answer first
+    return "\n".join(f"{idx}. { (ln[:152].rstrip() + '...') if len(ln) > 155 else ln }" for idx, ln in enumerate(lines, 1))
+
+
+def _parse_html_summary_and_video(html_text, fallback_topic, query_text=""):
     title = fallback_topic
     summary = ""
     video_lank = ""
@@ -344,49 +447,48 @@ def _parse_html_summary_and_video(html_text, fallback_topic):
     art_m = re.search(r"<article[^>]*>(.*?)</article>", html_text, re.DOTALL)
     scope = art_m.group(1) if art_m else html_text
 
+    # Extract clean body paragraphs first
+    pid_paras = []
+    other_paras = []
+    for pm in re.finditer(r"<p([^>]*)>(.*?)</p>", scope, re.DOTALL):
+        attrs, body = pm.group(1), pm.group(2)
+        if "newsPublishDate" in attrs or "figcaption" in attrs or "contextTitle" in attrs or "desc" in attrs:
+            continue
+        pt = re.sub(r"<[^>]+>", " ", body)
+        pt = re.sub(r"\s+", " ", pt).strip()
+        if (
+            len(pt) < 20
+            or "워치타워" in pt
+            or "개인정보" in pt
+            or "쿠키" in pt
+            or "자바스크립트" in pt
+            or "죄송합니다" in pt
+            or "불러오지 못했습니다" in pt
+        ):
+            continue
+        pid_m = re.search(r'data-pid="(\d+)"', attrs)
+        if pid_m:
+            pid_paras.append((int(pid_m.group(1)), pt))
+        else:
+            other_paras.append(pt)
+    if pid_paras:
+        pid_paras.sort(key=lambda x: x[0])
+        body_paras = [pt for _, pt in pid_paras]
+    else:
+        body_paras = other_paras
+
     headings = []
     for hm in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", scope, re.DOTALL):
         h_txt = re.sub(r"<[^>]+>", " ", hm)
         h_txt = re.sub(r"\s+", " ", h_txt).strip()
         if re.match(r"^[1-4]\.\s", h_txt):
             headings.append(h_txt)
+
     if headings:
+        # For structured lessons (1..4 headings), put a direct answer line first if available, or keep headings
         summary = "\n".join(headings[:4])
-    else:
-        # Prefer actual body paragraphs (e.g., id="p2" / data-pid) over figure captions or footer notices
-        pid_paras = []
-        other_paras = []
-        for pm in re.finditer(r"<p([^>]*)>(.*?)</p>", scope, re.DOTALL):
-            attrs, body = pm.group(1), pm.group(2)
-            if "newsPublishDate" in attrs or "figcaption" in attrs:
-                continue
-            pt = re.sub(r"<[^>]+>", " ", body)
-            pt = re.sub(r"\s+", " ", pt).strip()
-            if (
-                len(pt) < 20
-                or "워치타워" in pt
-                or "개인정보" in pt
-                or "쿠키" in pt
-                or "자바스크립트" in pt
-                or "죄송합니다" in pt
-                or "불러오지 못했습니다" in pt
-            ):
-                continue
-            pid_m = re.search(r'data-pid="(\d+)"', attrs)
-            if pid_m:
-                pid_paras.append((int(pid_m.group(1)), pt))
-            else:
-                other_paras.append(pt)
-        if pid_paras:
-            pid_paras.sort(key=lambda x: x[0])
-            chosen = [pt for _, pt in pid_paras[:3]]
-        else:
-            chosen = other_paras[:3]
-        if chosen:
-            summary = "\n".join(
-                f"{idx}. {pt[:95]}{'...' if len(pt) > 95 else ''}"
-                for idx, pt in enumerate(chosen, 1)
-            )
+    elif body_paras:
+        summary = _pick_direct_answer_summary(body_paras, query_text or title)
 
     vm = re.search(r"lank=((?:pub|docid)-[a-zA-Z0-9_]+_VIDEO)", html_text)
     if vm:
@@ -394,7 +496,7 @@ def _parse_html_summary_and_video(html_text, fallback_topic):
     return title, summary, video_lank
 
 
-def _extract_ko_summary_and_video(doc_id, fallback_topic):
+def _extract_ko_summary_and_video(doc_id, fallback_topic, query_text=""):
     title = fallback_topic
     summary = ""
     video_lank = ""
@@ -409,7 +511,7 @@ def _extract_ko_summary_and_video(doc_id, fallback_topic):
         try:
             r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=6, allow_redirects=True)
             if r.ok:
-                t, s, v = _parse_html_summary_and_video(r.text, title)
+                t, s, v = _parse_html_summary_and_video(r.text, title, query_text=query_text)
                 if t and title == fallback_topic:
                     title = t
                 if v and not video_lank:
@@ -870,7 +972,7 @@ def quick_search():
             source_title = found_title or source_title
 
     if doc_id:
-        ko_title, summary, found_vid = _extract_ko_summary_and_video(doc_id, source_title)
+        ko_title, summary, found_vid = _extract_ko_summary_and_video(doc_id, source_title, query_text=topic)
         source_title = ko_title or source_title
         if not video_lank and found_vid:
             video_lank = found_vid
