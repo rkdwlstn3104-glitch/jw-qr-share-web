@@ -586,11 +586,21 @@ def _lookup_weekly_meeting_doc(query_text):
         return "", ""
 
 
-def _jworg_search(query, wtlocale="KO"):
-    """Search directly on www.jw.org via its official search API."""
-    doc_id = ""
-    title = ""
-    video_lank = ""
+def _doc_category_label(did):
+    s = str(did or "")
+    if s.startswith("1102021"):
+        return "기초 성경 교재"
+    if s.startswith("5020"):
+        return "공식 FAQ · 안내"
+    if s.startswith("7020"):
+        return "뉴스 · 역사"
+    if s.startswith("11020"):
+        return "성경 출판물"
+    return "공식 자료"
+
+
+def _jworg_search_candidates(query, wtlocale="KO", limit=3):
+    """Search directly on www.jw.org and return up to `limit` ranked article candidates."""
     try:
         tok_r = requests.get(
             "https://b.jw-cdn.org/tokens/jworg.jwt",
@@ -598,7 +608,7 @@ def _jworg_search(query, wtlocale="KO"):
             timeout=5,
         )
         if not tok_r.ok:
-            return "", "", ""
+            return []
         tok = tok_r.text.strip()
         sr = requests.get(
             f"https://b.jw-cdn.org/apis/search/results/{wtlocale}/all",
@@ -607,11 +617,10 @@ def _jworg_search(query, wtlocale="KO"):
             timeout=6,
         )
         if not sr.ok:
-            return "", "", ""
+            return []
         data = sr.json()
 
         def _score(did, title_txt, rank_idx):
-            # Extract meaningful query tokens (2+ chars, stripping common Korean particles)
             raw_tokens = re.findall(r"[가-힣a-zA-Z0-9]{2,}", query)
             q_tokens = []
             for tk in raw_tokens:
@@ -632,11 +641,10 @@ def _jworg_search(query, wtlocale="KO"):
                 tier = 3
             else:
                 tier = 4
-            # Higher title token hits first, then earlier search rank (top 3), then preferred tier
             return (-hits, 0 if rank_idx < 3 else 1, tier, rank_idx)
 
         articles = []
-        videos = []
+        seen_dids = set()
         rank_idx = 0
         for grp in data.get("results", []):
             items_in_grp = grp.get("results") if grp.get("type") == "group" else [grp]
@@ -649,22 +657,27 @@ def _jworg_search(query, wtlocale="KO"):
                     m = re.search(r"docid=(\d+)", jw_link)
                     if m:
                         did = m.group(1)
-                        t = re.sub(r"<[^>]+>", "", it.get("title") or "").strip()
+                        if did in seen_dids:
+                            continue
+                        seen_dids.add(did)
+                        t = html.unescape(re.sub(r"<[^>]+>", "", it.get("title") or "")).replace("\xa0", " ").strip()
                         articles.append((_score(did, t, rank_idx), did, t))
                         rank_idx += 1
-                elif sub == "video" and "item=" in jw_link:
-                    m = re.search(r"item=([a-zA-Z0-9_]+_VIDEO)", jw_link)
-                    if m:
-                        videos.append(m.group(1))
-        if articles:
-            articles.sort(key=lambda x: x[0])
-            doc_id = articles[0][1]
-            title = articles[0][2]
-        if videos:
-            video_lank = videos[0]
+        articles.sort(key=lambda x: x[0])
+        return [
+            {"doc_id": did, "title": t, "category": _doc_category_label(did)}
+            for _, did, t in articles[:limit]
+        ]
     except Exception:
-        pass
-    return doc_id, title, video_lank
+        return []
+
+
+def _jworg_search(query, wtlocale="KO"):
+    """Search directly on www.jw.org via its official search API."""
+    cands = _jworg_search_candidates(query, wtlocale=wtlocale, limit=1)
+    if cands:
+        return cands[0]["doc_id"], cands[0]["title"], ""
+    return "", "", ""
 
 
 def _is_jworg_homepage(url):
@@ -844,6 +857,8 @@ def _jworg_bible_search(query, wtlocale="KO", limit=3):
 def quick_search():
     body = request.get_json(silent=True) or {}
     raw_query = (body.get("query") or "").strip()
+    selected_doc_id = (body.get("selected_doc_id") or "").strip()
+    selected_title = (body.get("selected_title") or "").strip()
     if not raw_query:
         return jsonify(ok=False, error="검색할 주제를 입력해 주세요."), 400
 
@@ -975,11 +990,59 @@ def quick_search():
                     conn.close()
                 return jsonify(ok=True, items=list_all_items())
 
-    # 0. Check relative-week meeting queries ('이번 주', '다음 주', '지난 주')
-    wk_doc, wk_title = _lookup_weekly_meeting_doc(topic)
-    if wk_doc:
-        doc_id = wk_doc
-        source_title = wk_title
+    if selected_doc_id:
+        doc_id = selected_doc_id
+        source_title = selected_title or topic
+
+    # 0. Check clear application/form intents (e.g., 성서 연구 신청)
+    if not doc_id:
+        q_nospace = topic.replace(" ", "")
+        if any(k in q_nospace for k in ("성서연구신청", "성경공부신청", "성서공부신청", "방문신청", "무료성경공부", "무료성서연구", "성경연구신청")):
+            study_url = f"https://www.jw.org/open?wtlocale={wtlocale}&docid=502012232"
+            study_vid = (
+                "https://www.jw.org/ko/%EC%97%AC%ED%98%B8%EC%99%80%EC%9D%98-%EC%A6%9D%EC%9D%B8/%EB%B0%A9%EB%AC%B8-%EC%8B%A0%EC%B2%AD%ED%95%98%EA%B8%B0/%EB%8F%99%EC%98%81%EC%83%81-%EC%84%B1%EA%B2%BD-%EA%B3%B5%EB%B6%80/"
+                if lang_code == "ko"
+                else ""
+            )
+            study_summary = (
+                "• 교재 「행복한 삶을 영원히 누리십시오!」와 성경책까지 전 과정 무료로 제공됩니다.\n"
+                "• 직접 만나거나 화상 통화·전화 등 원하는 시간과 방법으로 진행할 수 있습니다.\n"
+                "• 부담 없이 원할 때 언제든 중단할 수 있습니다."
+            )
+            item_id = f"custom-{abs(hash(topic + lang_code + '502012232')) % 100000000}"
+            conn = get_conn()
+            try:
+                seed_defaults(conn)
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO items
+                    (id, topic, lang, lang_code, source_title, summary, article_url, article_title, video_url, video_title, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, date('now'))
+                    """,
+                    (
+                        item_id,
+                        topic,
+                        lang_label,
+                        lang_code,
+                        "일대일 맞춤형 무료 성경 공부 신청",
+                        study_summary,
+                        study_url,
+                        "무료 성경 공부 신청",
+                        study_vid,
+                        "성경 공부는 어떻게 진행됩니까? (동영상)" if study_vid else "",
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+            return jsonify(ok=True, items=list_all_items())
+
+    # 0.5 Check relative-week meeting queries ('이번 주', '다음 주', '지난 주')
+    if not doc_id:
+        wk_doc, wk_title = _lookup_weekly_meeting_doc(topic)
+        if wk_doc:
+            doc_id = wk_doc
+            source_title = wk_title
 
     # 1. Match core foundational topics ONLY when the overall query intent is that core topic
     def _match_basic_topic(q_text):
@@ -1015,17 +1078,19 @@ def quick_search():
         if matched_basic:
             doc_id, video_lank, source_title = matched_basic
 
-    # 2. Search www.jw.org official search (try original topic first, then simplified query)
+    # 2. Search www.jw.org official search; if multiple candidates match an ambiguous query, offer top 3 choices
     if not doc_id:
-        found_doc, found_title, _ = _jworg_search(topic, "KO")
-        if not found_doc:
+        cands = _jworg_search_candidates(topic, "KO", limit=3)
+        if not cands:
             search_term = re.sub(r"(안\s*가는|가지\s*않는|이유|왜|어떻게|대해|무엇|인가요|언제부터|언제)", " ", topic)
             search_term = re.sub(r"\s+", " ", search_term).strip() or topic
             if search_term != topic:
-                found_doc, found_title, _ = _jworg_search(search_term, "KO")
-        if found_doc:
-            doc_id = found_doc
-            source_title = found_title or source_title
+                cands = _jworg_search_candidates(search_term, "KO", limit=3)
+        if len(cands) >= 2:
+            return jsonify(ok=True, needs_choice=True, query=raw_query, candidates=cands)
+        if len(cands) == 1:
+            doc_id = cands[0]["doc_id"]
+            source_title = cands[0]["title"] or source_title
 
     if doc_id:
         ko_title, summary, found_vid = _extract_ko_summary_and_video(doc_id, source_title, query_text=topic)

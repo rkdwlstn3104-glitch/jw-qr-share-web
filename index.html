@@ -239,6 +239,96 @@
     font-size: 14px;
   }
   textarea { min-height: 70px; resize: vertical; }
+  .choice-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .choice-panel.open { display: block; }
+  .choice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .choice-head-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .choice-close-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-item-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color .15s, background .15s;
+  }
+  .choice-item-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .choice-item-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .choice-num {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .choice-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .choice-cat {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
   .grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -535,6 +625,14 @@
       </div>
     </div>
   </header>
+
+  <section class="choice-panel" id="choicePanel" aria-live="polite">
+    <div class="choice-head">
+      <span class="choice-head-title" id="choiceHeadTitle">찾으시는 주제를 선택해 주세요</span>
+      <button type="button" class="choice-close-btn" id="choiceCloseBtn">닫기</button>
+    </div>
+    <div class="choice-list" id="choiceList"></div>
+  </section>
 
   <section class="add-panel" id="addPanel">
     <form id="addForm" class="form-grid">
@@ -1260,12 +1358,80 @@ document.getElementById("toggleAddBtn").addEventListener("click", () => {
 const inlineInput = document.getElementById("inlineQueryInput");
 const inlineErr = document.getElementById("inlineSearchErr");
 const inlineSubmitBtn = document.getElementById("inlineSubmitBtn");
+const choicePanel = document.getElementById("choicePanel");
+const choiceHeadTitle = document.getElementById("choiceHeadTitle");
+const choiceList = document.getElementById("choiceList");
+
+document.getElementById("choiceCloseBtn").addEventListener("click", () => {
+  choicePanel.classList.remove("open");
+});
+
+function showSearchChoices(query, candidates) {
+  choiceHeadTitle.textContent = `"${query}" 관련 자료 중 하나를 선택해 주세요`;
+  choiceList.innerHTML = "";
+  candidates.forEach((cand, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-item-btn";
+    const main = document.createElement("div");
+    main.className = "choice-item-main";
+    const num = document.createElement("span");
+    num.className = "choice-num";
+    num.textContent = String(idx + 1);
+    const title = document.createElement("span");
+    title.className = "choice-title";
+    title.textContent = cand.title || "";
+    main.appendChild(num);
+    main.appendChild(title);
+    const cat = document.createElement("span");
+    cat.className = "choice-cat";
+    cat.textContent = cand.category || "공식 자료";
+    btn.appendChild(main);
+    btn.appendChild(cat);
+    btn.addEventListener("click", async () => {
+      choicePanel.classList.remove("open");
+      inlineErr.textContent = "";
+      inlineSubmitBtn.disabled = true;
+      inlineSubmitBtn.textContent = "만드는 중...";
+      try {
+        const res = await fetch("api/quick-search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            selected_doc_id: cand.doc_id,
+            selected_title: cand.title
+          })
+        });
+        const data = await res.json();
+        if (data.ok && data.items) {
+          allItems = data.items;
+          inlineInput.value = "";
+          inlineInput.blur();
+          activeLang = "전체";
+          renderChips();
+          renderCards();
+        } else {
+          inlineErr.textContent = data.error || "카드를 만들지 못했어요.";
+        }
+      } catch (err) {
+        inlineErr.textContent = "네트워크 오류가 발생했어요.";
+      } finally {
+        inlineSubmitBtn.disabled = false;
+        inlineSubmitBtn.textContent = "검색";
+      }
+    });
+    choiceList.appendChild(btn);
+  });
+  choicePanel.classList.add("open");
+}
 
 document.getElementById("inlineSearchForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = inlineInput.value.trim();
   if (!q) return;
   inlineErr.textContent = "";
+  choicePanel.classList.remove("open");
   inlineSubmitBtn.disabled = true;
   inlineSubmitBtn.textContent = "찾는 중...";
   try {
@@ -1275,7 +1441,9 @@ document.getElementById("inlineSearchForm").addEventListener("submit", async (e)
       body: JSON.stringify({ query: q })
     });
     const data = await res.json();
-    if (data.ok) {
+    if (data.ok && data.needs_choice && Array.isArray(data.candidates) && data.candidates.length > 0) {
+      showSearchChoices(data.query || q, data.candidates);
+    } else if (data.ok && data.items) {
       allItems = data.items;
       inlineInput.value = "";
       inlineInput.blur();
