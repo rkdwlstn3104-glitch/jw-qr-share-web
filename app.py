@@ -5,6 +5,7 @@ import re
 import sqlite3
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from flask import Flask, jsonify, request, send_from_directory
 import requests
 from bible_books import ALIAS_TO_BOOK
@@ -537,6 +538,54 @@ def _fetch_video_title(lank, wtlocale):
     return "관련 동영상"
 
 
+def _lookup_weekly_meeting_doc(query_text):
+    """Resolve relative week queries ('이번 주', '다음 주', '지난 주') using KST ISO week on wol.jw.org."""
+    q = (query_text or "").strip()
+    offset = None
+    if any(k in q for k in ("이번 주", "이번주", "금주")):
+        offset = 0
+    elif any(k in q for k in ("다음 주", "다음주", "내주")):
+        offset = 1
+    elif any(k in q for k in ("지난 주", "지난주", "전주")):
+        offset = -1
+    if offset is None:
+        return "", ""
+
+    meeting_kws = ("생활", "봉사", "집회", "계획표", "교재", "파수대", "연구", "주중", "주말", "낭독", "보물", "주간")
+    # Even if user just types "이번 주" or "다음 주" alone, treat as weekly meeting schedule
+    stripped = re.sub(r"(이번\s*주|금주|다음\s*주|내주|지난\s*주|전주|은|는|이|가|의|에|대해|알려줘|\?)", "", q).strip()
+    if stripped and not any(mk in q for mk in meeting_kws):
+        return "", ""
+
+    kst = timezone(timedelta(hours=9))
+    target_dt = datetime.now(kst) + timedelta(weeks=offset)
+    iso = target_dt.isocalendar()
+    url = f"https://wol.jw.org/ko/wol/meetings/r8/lp-ko/{iso.year}/{iso.week}"
+    try:
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=6, allow_redirects=True)
+        if not r.ok:
+            return "", ""
+        links = re.findall(r'href="/ko/wol/d/r8/lp-ko/(\d+)"[^>]*>(.*?)</a>', r.text, re.DOTALL)
+        if not links:
+            return "", ""
+        want_wt = any(k in q for k in ("파수대", "주말", "일요일", "연구")) and not any(k in q for k in ("생활", "봉사", "계획표", "주중"))
+        mwb_doc = ("", "")
+        wt_doc = ("", "")
+        for did, raw_txt in links:
+            clean_t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw_txt)).strip()
+            if "파수대" in clean_t and not wt_doc[0]:
+                wt_doc = (did, clean_t)
+            elif not mwb_doc[0]:
+                mwb_doc = (did, clean_t)
+        if want_wt and wt_doc[0]:
+            return wt_doc
+        if mwb_doc[0]:
+            return mwb_doc
+        return wt_doc
+    except Exception:
+        return "", ""
+
+
 def _jworg_search(query, wtlocale="KO"):
     """Search directly on www.jw.org via its official search API."""
     doc_id = ""
@@ -926,6 +975,12 @@ def quick_search():
                     conn.close()
                 return jsonify(ok=True, items=list_all_items())
 
+    # 0. Check relative-week meeting queries ('이번 주', '다음 주', '지난 주')
+    wk_doc, wk_title = _lookup_weekly_meeting_doc(topic)
+    if wk_doc:
+        doc_id = wk_doc
+        source_title = wk_title
+
     # 1. Match core foundational topics ONLY when the overall query intent is that core topic
     def _match_basic_topic(q_text):
         q_clean = re.sub(r"[?!.~]", "", q_text).strip()
@@ -955,9 +1010,10 @@ def quick_search():
                 return mapped_doc, mapped_vid, mapped_title
         return None
 
-    matched_basic = _match_basic_topic(topic)
-    if matched_basic:
-        doc_id, video_lank, source_title = matched_basic
+    if not doc_id:
+        matched_basic = _match_basic_topic(topic)
+        if matched_basic:
+            doc_id, video_lank, source_title = matched_basic
 
     # 2. Search www.jw.org official search (try original topic first, then simplified query)
     if not doc_id:
