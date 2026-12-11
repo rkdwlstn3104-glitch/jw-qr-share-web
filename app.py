@@ -410,19 +410,34 @@ def _jworg_search(query, wtlocale="KO"):
             return "", "", ""
         data = sr.json()
 
-        def _score(did):
+        def _score(did, title_txt, rank_idx):
+            # Extract meaningful query tokens (2+ chars, stripping common Korean particles)
+            raw_tokens = re.findall(r"[가-힣a-zA-Z0-9]{2,}", query)
+            q_tokens = []
+            for tk in raw_tokens:
+                stripped = re.sub(r"(은|는|이|가|을|를|의|에|에서|으로|로|부터|까지|란|이란|왜|어떻게|무엇|누구)$", "", tk)
+                if len(stripped) >= 2:
+                    q_tokens.append(stripped)
+                elif len(tk) >= 2:
+                    q_tokens.append(tk)
+            t_norm = title_txt.replace(" ", "")
+            hits = sum(1 for qt in q_tokens if qt in t_norm)
             if did.startswith("1102021"):
-                return 0
-            if did.startswith("5020"):
-                return 1
-            if did.startswith("110201"):
-                return 2
-            if did.startswith("11020"):
-                return 3
-            return 4
+                tier = 0
+            elif did.startswith("5020"):
+                tier = 1
+            elif did.startswith("110201"):
+                tier = 2
+            elif did.startswith("11020"):
+                tier = 3
+            else:
+                tier = 4
+            # Higher title token hits first, then earlier search rank (top 3), then preferred tier
+            return (-hits, 0 if rank_idx < 3 else 1, tier, rank_idx)
 
         articles = []
         videos = []
+        rank_idx = 0
         for grp in data.get("results", []):
             items_in_grp = grp.get("results") if grp.get("type") == "group" else [grp]
             for it in items_in_grp or []:
@@ -435,7 +450,8 @@ def _jworg_search(query, wtlocale="KO"):
                     if m:
                         did = m.group(1)
                         t = re.sub(r"<[^>]+>", "", it.get("title") or "").strip()
-                        articles.append((_score(did), did, t))
+                        articles.append((_score(did, t, rank_idx), did, t))
+                        rank_idx += 1
                 elif sub == "video" and "item=" in jw_link:
                     m = re.search(r"item=([a-zA-Z0-9_]+_VIDEO)", jw_link)
                     if m:
@@ -759,24 +775,50 @@ def quick_search():
                     conn.close()
                 return jsonify(ok=True, items=list_all_items())
 
-    # 1. Match core foundational topics first
-    for kws, mapped_doc, mapped_vid, mapped_title in BASIC_TOPIC_MAP:
-        if any(kw in topic for kw in kws):
-            doc_id = mapped_doc
-            video_lank = mapped_vid
-            source_title = mapped_title
-            break
+    # 1. Match core foundational topics ONLY when the overall query intent is that core topic
+    def _match_basic_topic(q_text):
+        q_clean = re.sub(r"[?!.~]", "", q_text).strip()
+        # Specific questions about JW organization/history/name/beliefs or detailed subtopics should go to full search
+        specific_markers = (
+            "여호와의 증인", "증인은", "증인의", "이름", "언제부터", "언제", "창시자", "개신교",
+            "역사", "중앙", "조직", "기원", "전도", "소개", "믿습니까", "기적", "십자가",
+            "삼위일체", "안식일", "우상", "지진", "말세", "마지막", "신뢰", "과학", "모순",
+            "증거", "이혼", "재혼", "술", "담배", "도박", "문신", "동성애", "낙태",
+        )
+        # Exception: military/neutrality/blood/holidays are directly covered by BASIC_TOPIC_MAP
+        direct_core_kws = ("군대", "병역", "전쟁", "입대", "중립", "정치", "국기", "선거", "수혈", "피", "축일", "명절", "생일", "크리스마스", "제사")
+        if any(mk in q_clean for mk in specific_markers) and not any(dk in q_clean for dk in direct_core_kws):
+            return None
 
-    # 2. Fallback to www.jw.org official search (Korean query -> doc_id + optional video)
+        # Strip common question endings/particles to see if the remaining core is short & matches
+        core = re.sub(r"(은|는|이|가|을|를|의|이란|란|에\s*대해|누구인가요|누구입니까|누구|무엇인가요|무엇입니까|무엇|왜|이유|어떻게|어떤|알려줘|알려주세요|궁금해요)", " ", q_clean)
+        core = re.sub(r"\s+", " ", core).strip()
+        words = core.split() if core else []
+
+        for kws, mapped_doc, mapped_vid, mapped_title in BASIC_TOPIC_MAP:
+            if any(dk in q_clean for dk in direct_core_kws if dk in kws):
+                return mapped_doc, mapped_vid, mapped_title
+            # For general nouns (하느님, 여호와, 성경, 예수, 기도, 집회, 가정, 왕국, 희망, 부활, 죽음, 고통),
+            # match only if the query is short (<= 2 core words) and directly asks about that topic
+            if len(words) <= 2 and any(w == kw or (len(kw) >= 2 and kw in w and len(w) <= len(kw) + 1) for w in words for kw in kws):
+                return mapped_doc, mapped_vid, mapped_title
+        return None
+
+    matched_basic = _match_basic_topic(topic)
+    if matched_basic:
+        doc_id, video_lank, source_title = matched_basic
+
+    # 2. Search www.jw.org official search (try original topic first, then simplified query)
     if not doc_id:
-        search_term = re.sub(r"(안\s*가는|가지\s*않는|이유|왜|어떻게|대해|무엇|인가요)", " ", topic)
-        search_term = re.sub(r"\s+", " ", search_term).strip() or topic
-        found_doc, found_title, found_vid_search = _jworg_search(search_term, "KO")
+        found_doc, found_title, _ = _jworg_search(topic, "KO")
+        if not found_doc:
+            search_term = re.sub(r"(안\s*가는|가지\s*않는|이유|왜|어떻게|대해|무엇|인가요|언제부터|언제)", " ", topic)
+            search_term = re.sub(r"\s+", " ", search_term).strip() or topic
+            if search_term != topic:
+                found_doc, found_title, _ = _jworg_search(search_term, "KO")
         if found_doc:
             doc_id = found_doc
             source_title = found_title or source_title
-        if not video_lank and found_vid_search:
-            video_lank = found_vid_search
 
     if doc_id:
         ko_title, summary, found_vid = _extract_ko_summary_and_video(doc_id, source_title)
@@ -828,7 +870,11 @@ def quick_search():
                         timeout=6,
                     )
                     if sr.ok:
+                        q_words = [w for w in re.findall(r"[가-힣a-zA-Z0-9]{2,}", search_q) if w not in ("무엇입니까", "어떻게", "도움이", "됩니까", "누구입니까")]
                         for v_item in sr.json().get("results", [])[:5]:
+                            v_title = re.sub(r"<[^>]+>", "", v_item.get("title") or "").strip()
+                            if q_words and not any(qw in v_title for qw in q_words):
+                                continue
                             jw_link = (v_item.get("links") or {}).get("jw.org") or ""
                             if not jw_link or "item=" in jw_link:
                                 continue
@@ -840,10 +886,12 @@ def quick_search():
                                 and not _is_jworg_homepage(vr.url)
                                 and vr.url.rstrip("/") != article_url.rstrip("/")
                             ):
-                                video_url = vr.url
-                                if not cand_title:
-                                    cand_title = v_item.get("title") or ""
-                                break
+                                dec_url = urllib.parse.unquote(vr.url)
+                                if any(vp in dec_url for vp in ("/동영상", "/video", "/videos", "/비디오", "/영상", "/影片", "/видео", "/วิดีโอ")):
+                                    video_url = vr.url
+                                    if not cand_title:
+                                        cand_title = v_title
+                                    break
             except Exception:
                 pass
         if video_url:
