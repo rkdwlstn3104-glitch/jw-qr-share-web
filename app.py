@@ -222,6 +222,15 @@ def seed_defaults(conn):
                 conn.execute("UPDATE items SET video_url = '', video_title = '' WHERE id = ?", (row["id"],))
         conn.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('video_urls_v1', '1')")
         conn.commit()
+    vid_migrated2 = conn.execute("SELECT v FROM meta WHERE k = 'video_urls_v2'").fetchone()
+    if not vid_migrated2:
+        # Clear video_url when it mistakenly points to the same page as article_url
+        rows = conn.execute("SELECT id, article_url, video_url FROM items WHERE video_url != ''").fetchall()
+        for row in rows:
+            if (row["video_url"] or "").rstrip("/") == (row["article_url"] or "").rstrip("/"):
+                conn.execute("UPDATE items SET video_url = '', video_title = '' WHERE id = ?", (row["id"],))
+        conn.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('video_urls_v2', '1')")
+        conn.commit()
 
 
 def list_all_items():
@@ -798,25 +807,50 @@ def quick_search():
     video_url = ""
     video_title = ""
     if video_lank:
+        cand_title = _fetch_video_title(video_lank, wtlocale)
         finder_v = f"https://www.jw.org/finder?wtlocale={wtlocale}&lank={video_lank}"
         try:
             rv = requests.get(finder_v, headers={"User-Agent": "Mozilla/5.0"}, timeout=6, allow_redirects=True)
-            if rv.ok and rv.url and not _is_jworg_homepage(rv.url):
-                if "?item=" not in rv.url:
+            if rv.ok and rv.url and not _is_jworg_homepage(rv.url) and "?item=" not in rv.url:
+                if rv.url.rstrip("/") != article_url.rstrip("/"):
                     video_url = rv.url
-                elif doc_id:
-                    rd = requests.get(
-                        f"https://www.jw.org/finder?wtlocale={wtlocale}&docid={doc_id}",
-                        headers={"User-Agent": "Mozilla/5.0"},
-                        timeout=6,
-                        allow_redirects=True,
-                    )
-                    if rd.ok and rd.url and "?item=" not in rd.url and not _is_jworg_homepage(rd.url):
-                        video_url = rd.url
         except Exception:
             pass
+        if not video_url:
+            # Try finding a standalone (non-autoplay) video page via jw.org video search
+            search_q = re.sub(r"[—\-].*$", "", cand_title or "").strip() or topic
+            try:
+                tok = requests.get("https://b.jw-cdn.org/tokens/jworg.jwt", headers={"User-Agent": "Mozilla/5.0"}, timeout=5).text.strip()
+                if tok:
+                    sr = requests.get(
+                        f"https://b.jw-cdn.org/apis/search/results/{wtlocale}/videos?q={urllib.parse.quote(search_q)}",
+                        headers={"Authorization": f"Bearer {tok}", "User-Agent": "Mozilla/5.0"},
+                        timeout=6,
+                    )
+                    if sr.ok:
+                        for v_item in sr.json().get("results", [])[:5]:
+                            jw_link = (v_item.get("links") or {}).get("jw.org") or ""
+                            if not jw_link or "item=" in jw_link:
+                                continue
+                            vr = requests.get(jw_link, headers={"User-Agent": "Mozilla/5.0"}, timeout=6, allow_redirects=True)
+                            if (
+                                vr.ok
+                                and vr.url
+                                and "?item=" not in vr.url
+                                and not _is_jworg_homepage(vr.url)
+                                and vr.url.rstrip("/") != article_url.rstrip("/")
+                            ):
+                                video_url = vr.url
+                                if not cand_title:
+                                    cand_title = v_item.get("title") or ""
+                                break
+            except Exception:
+                pass
         if video_url:
-            video_title = _fetch_video_title(video_lank, wtlocale)
+            video_title = cand_title or "관련 동영상"
+    if video_url and video_url.rstrip("/") == article_url.rstrip("/"):
+        video_url = ""
+        video_title = ""
 
     item_id = f"custom-{abs(hash(topic + lang_code + article_url)) % 100000000}"
     conn = get_conn()
