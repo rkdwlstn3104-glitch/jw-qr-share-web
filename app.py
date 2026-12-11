@@ -329,47 +329,96 @@ def add_item():
     return jsonify(ok=True, items=list_all_items())
 
 
-def _extract_ko_summary_and_video(doc_id, fallback_topic):
-    ko_url = f"https://wol.jw.org/ko/wol/d/r8/lp-ko/{doc_id}"
+def _parse_html_summary_and_video(html_text, fallback_topic):
     title = fallback_topic
     summary = ""
     video_lank = ""
-    try:
-        r = requests.get(ko_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
-        if r.ok:
-            tm = re.search(r"<title>(.*?)</title>", r.text, re.DOTALL)
-            if tm:
-                t_clean = re.sub(r"\s+", " ", tm.group(1)).strip()
-                t_clean = t_clean.split("—")[0].split("&mdash;")[0].strip()
-                if t_clean:
-                    title = t_clean
 
-            headings = []
-            for hm in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", r.text, re.DOTALL):
-                h_txt = re.sub(r"<[^>]+>", " ", hm)
-                h_txt = re.sub(r"\s+", " ", h_txt).strip()
-                if re.match(r"^[1-4]\.\s", h_txt):
-                    headings.append(h_txt)
-            if headings:
-                summary = "\n".join(headings[:4])
+    tm = re.search(r"<title>(.*?)</title>", html_text, re.DOTALL)
+    if tm:
+        t_clean = re.sub(r"\s+", " ", tm.group(1)).strip()
+        t_clean = t_clean.split("|")[0].split("—")[0].split("&mdash;")[0].strip()
+        if t_clean and "JW.ORG" not in t_clean.upper():
+            title = t_clean
+
+    art_m = re.search(r"<article[^>]*>(.*?)</article>", html_text, re.DOTALL)
+    scope = art_m.group(1) if art_m else html_text
+
+    headings = []
+    for hm in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", scope, re.DOTALL):
+        h_txt = re.sub(r"<[^>]+>", " ", hm)
+        h_txt = re.sub(r"\s+", " ", h_txt).strip()
+        if re.match(r"^[1-4]\.\s", h_txt):
+            headings.append(h_txt)
+    if headings:
+        summary = "\n".join(headings[:4])
+    else:
+        # Prefer actual body paragraphs (e.g., id="p2" / data-pid) over figure captions or footer notices
+        pid_paras = []
+        other_paras = []
+        for pm in re.finditer(r"<p([^>]*)>(.*?)</p>", scope, re.DOTALL):
+            attrs, body = pm.group(1), pm.group(2)
+            if "newsPublishDate" in attrs or "figcaption" in attrs:
+                continue
+            pt = re.sub(r"<[^>]+>", " ", body)
+            pt = re.sub(r"\s+", " ", pt).strip()
+            if (
+                len(pt) < 20
+                or "워치타워" in pt
+                or "개인정보" in pt
+                or "쿠키" in pt
+                or "자바스크립트" in pt
+                or "죄송합니다" in pt
+                or "불러오지 못했습니다" in pt
+            ):
+                continue
+            pid_m = re.search(r'data-pid="(\d+)"', attrs)
+            if pid_m:
+                pid_paras.append((int(pid_m.group(1)), pt))
             else:
-                paras = re.findall(r"<p[^>]*>(.*?)</p>", r.text, re.DOTALL)
-                pts = []
-                for p in paras:
-                    pt = re.sub(r"<[^>]+>", " ", p)
-                    pt = re.sub(r"\s+", " ", pt).strip()
-                    if len(pt) >= 20 and "워치타워" not in pt and "개인정보" not in pt and "죄송합니다" not in pt and "불러오지 못했습니다" not in pt:
-                        pts.append(f"{len(pts) + 1}. {pt[:95]}{'...' if len(pt) > 95 else ''}")
-                    if len(pts) >= 3:
-                        break
-                if pts:
-                    summary = "\n".join(pts)
+                other_paras.append(pt)
+        if pid_paras:
+            pid_paras.sort(key=lambda x: x[0])
+            chosen = [pt for _, pt in pid_paras[:3]]
+        else:
+            chosen = other_paras[:3]
+        if chosen:
+            summary = "\n".join(
+                f"{idx}. {pt[:95]}{'...' if len(pt) > 95 else ''}"
+                for idx, pt in enumerate(chosen, 1)
+            )
 
-            vm = re.search(r"lank=((?:pub|docid)-[a-zA-Z0-9_]+_VIDEO)", r.text)
-            if vm:
-                video_lank = vm.group(1)
-    except Exception:
-        pass
+    vm = re.search(r"lank=((?:pub|docid)-[a-zA-Z0-9_]+_VIDEO)", html_text)
+    if vm:
+        video_lank = vm.group(1)
+    return title, summary, video_lank
+
+
+def _extract_ko_summary_and_video(doc_id, fallback_topic):
+    title = fallback_topic
+    summary = ""
+    video_lank = ""
+
+    urls_to_try = [f"https://wol.jw.org/ko/wol/d/r8/lp-ko/{doc_id}"]
+    mapped_ko = JWORG_URL_MAP.get(("KO", str(doc_id)))
+    if mapped_ko:
+        urls_to_try.append(mapped_ko)
+    urls_to_try.append(f"https://www.jw.org/open?docid={doc_id}&prefer=lang&wtlocale=KO")
+
+    for url in urls_to_try:
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=6, allow_redirects=True)
+            if r.ok:
+                t, s, v = _parse_html_summary_and_video(r.text, title)
+                if t and title == fallback_topic:
+                    title = t
+                if v and not video_lank:
+                    video_lank = v
+                if s:
+                    summary = s
+                    break
+        except Exception:
+            pass
     return title, summary, video_lank
 
 
