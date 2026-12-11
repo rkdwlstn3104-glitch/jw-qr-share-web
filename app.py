@@ -1050,12 +1050,16 @@ def quick_search():
         # Specific questions about JW organization/history/name/beliefs or detailed subtopics should go to full search
         specific_markers = (
             "여호와의 증인", "증인은", "증인의", "이름", "언제부터", "언제", "창시자", "개신교",
-            "역사", "중앙", "조직", "기원", "전도", "소개", "믿습니까", "기적", "십자가",
+            "역사", "중앙", "조직", "기원", "유래", "에 대해", "대해", "알려줘", "알려주세요",
+            "전도", "소개", "믿습니까", "기적", "십자가",
             "삼위일체", "안식일", "우상", "지진", "말세", "마지막", "신뢰", "과학", "모순",
             "증거", "이혼", "재혼", "술", "담배", "도박", "문신", "동성애", "낙태",
         )
-        # Exception: military/neutrality/blood/holidays are directly covered by BASIC_TOPIC_MAP
+        # Exception: only when query is literally short & direct (not "~에 대해" / "기원" / "알려줘")
+        has_context_phrase = any(cp in q_clean for cp in ("기원", "유래", "에 대해", "대해", "알려줘", "알려주세요", "역사"))
         direct_core_kws = ("군대", "병역", "전쟁", "입대", "중립", "정치", "국기", "선거", "수혈", "피", "축일", "명절", "생일", "크리스마스", "제사")
+        if has_context_phrase:
+            return None
         if any(mk in q_clean for mk in specific_markers) and not any(dk in q_clean for dk in direct_core_kws):
             return None
 
@@ -1142,10 +1146,12 @@ def quick_search():
                         timeout=6,
                     )
                     if sr.ok:
-                        q_words = [w for w in re.findall(r"[가-힣a-zA-Z0-9]{2,}", search_q) if w not in ("무엇입니까", "어떻게", "도움이", "됩니까", "누구입니까")]
+                        stop_v = {"무엇입니까", "어떻게", "도움이", "됩니까", "누구입니까", "동영상", "비디오", "영상", "관련", "하느님을", "하느님", "여호와", "성경"}
+                        clean_sq = re.sub(r"\(동영상\)", "", search_q).strip()
+                        q_words = [w for w in re.findall(r"[가-힣a-zA-Z0-9]{2,}", clean_sq) if w not in stop_v]
                         for v_item in sr.json().get("results", [])[:5]:
-                            v_title = re.sub(r"<[^>]+>", "", v_item.get("title") or "").strip()
-                            if q_words and not any(qw in v_title for qw in q_words):
+                            v_title = html.unescape(re.sub(r"<[^>]+>", "", v_item.get("title") or "")).strip()
+                            if not q_words or not any(qw in v_title for qw in q_words):
                                 continue
                             jw_link = (v_item.get("links") or {}).get("jw.org") or ""
                             if not jw_link or "item=" in jw_link:
@@ -1155,6 +1161,7 @@ def quick_search():
                                 vr.ok
                                 and vr.url
                                 and "?item=" not in vr.url
+                                and "/trailer" not in vr.url.lower()
                                 and not _is_jworg_homepage(vr.url)
                                 and vr.url.rstrip("/") != article_url.rstrip("/")
                             ):
