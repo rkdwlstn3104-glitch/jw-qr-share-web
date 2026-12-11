@@ -282,6 +282,14 @@
     background: rgba(176, 125, 60, 0.14);
     color: var(--gold);
   }
+  .badge-novideo {
+    background: var(--surface-sub);
+    color: var(--text-sub);
+  }
+  .qr-tab.disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
   .card-title {
     margin: 0;
     font-family: 'Hahmlet', serif;
@@ -952,6 +960,11 @@ function renderCards() {
       vBadge.className = "badge badge-video";
       vBadge.textContent = "동영상 포함";
       badges.appendChild(vBadge);
+    } else {
+      const nvBadge = document.createElement("span");
+      nvBadge.className = "badge badge-novideo";
+      nvBadge.textContent = "동영상 없음";
+      badges.appendChild(nvBadge);
     }
     left.appendChild(badges);
 
@@ -992,23 +1005,27 @@ function renderCards() {
     }
 
     const mode = activeTabByItem[item.id] || "article";
+    const tabs = document.createElement("div");
+    tabs.className = "qr-tabs";
+    const t1 = document.createElement("button");
+    t1.type = "button";
+    t1.className = "qr-tab" + (mode === "article" ? " active" : "");
+    t1.textContent = "기초 자료 QR";
+    t1.addEventListener("click", () => { activeTabByItem[item.id] = "article"; renderCards(); });
+    const t2 = document.createElement("button");
+    t2.type = "button";
     if (item.video_url) {
-      const tabs = document.createElement("div");
-      tabs.className = "qr-tabs";
-      const t1 = document.createElement("button");
-      t1.type = "button";
-      t1.className = "qr-tab" + (mode === "article" ? " active" : "");
-      t1.textContent = "기초 자료 QR";
-      t1.addEventListener("click", () => { activeTabByItem[item.id] = "article"; renderCards(); });
-      const t2 = document.createElement("button");
-      t2.type = "button";
       t2.className = "qr-tab" + (mode === "video" ? " active" : "");
       t2.textContent = "동영상 QR";
       t2.addEventListener("click", () => { activeTabByItem[item.id] = "video"; renderCards(); });
-      tabs.appendChild(t1);
-      tabs.appendChild(t2);
-      card.appendChild(tabs);
+    } else {
+      t2.className = "qr-tab disabled";
+      t2.textContent = "동영상 없음";
+      t2.disabled = true;
     }
+    tabs.appendChild(t1);
+    tabs.appendChild(t2);
+    card.appendChild(tabs);
 
     const targetUrl = (mode === "video" && item.video_url) ? item.video_url : item.article_url;
     const targetTitle = (mode === "video" && item.video_url) ? (item.video_title || "동영상") : (item.article_title || item.topic);
