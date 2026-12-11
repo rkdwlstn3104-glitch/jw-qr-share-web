@@ -644,14 +644,41 @@
         <label for="langSelect">언어</label>
         <select id="langSelect">
           <option value="ko">한국어</option>
-          <option value="th">태국어</option>
-          <option value="tl">필리핀어</option>
+          <option value="en">영어</option>
           <option value="zh-hans">중국어(간체)</option>
           <option value="zh-hant">중국어(번체)</option>
-          <option value="en">영어</option>
           <option value="ja">일본어</option>
+          <option value="th">태국어</option>
+          <option value="tl">필리핀어</option>
           <option value="vi">베트남어</option>
           <option value="ru">러시아어</option>
+          <option value="id">인도네시아어</option>
+          <option value="mn">몽골어</option>
+          <option value="my">미얀마어</option>
+          <option value="km">캄보디아어</option>
+          <option value="ne">네팔어</option>
+          <option value="si">신할리즈어(싱할라어)</option>
+          <option value="ta">타밀어</option>
+          <option value="uz">우즈베크어</option>
+          <option value="kk">카자흐어</option>
+          <option value="ky">키르기스어</option>
+          <option value="hi">힌디어</option>
+          <option value="bn">벵골어</option>
+          <option value="ur">우르두어</option>
+          <option value="pa">펀자브어</option>
+          <option value="ms">말레이어</option>
+          <option value="ceb">세부아노어</option>
+          <option value="ar">아랍어</option>
+          <option value="fa">페르시아어</option>
+          <option value="es">스페인어</option>
+          <option value="pt">포르투갈어</option>
+          <option value="fr">프랑스어</option>
+          <option value="de">독일어</option>
+          <option value="it">이탈리아어</option>
+          <option value="uk">우크라이나어</option>
+          <option value="tr">튀르키예어</option>
+          <option value="pl">폴란드어</option>
+          <option value="nl">네덜란드어</option>
         </select>
       </div>
       <div class="form-full">
@@ -1366,8 +1393,10 @@ document.getElementById("choiceCloseBtn").addEventListener("click", () => {
   choicePanel.classList.remove("open");
 });
 
-function showSearchChoices(query, candidates) {
-  choiceHeadTitle.textContent = `"${query}" 관련 자료 중 하나를 선택해 주세요`;
+function showSearchChoices(query, candidates, choiceType) {
+  choiceHeadTitle.textContent = choiceType === "language"
+    ? `"${query}" — 어느 언어로 찾아드릴까요?`
+    : `"${query}" 관련 자료 중 하나를 선택해 주세요`;
   choiceList.innerHTML = "";
   candidates.forEach((cand, idx) => {
     const btn = document.createElement("button");
@@ -1399,11 +1428,16 @@ function showSearchChoices(query, candidates) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             query,
-            selected_doc_id: cand.doc_id,
-            selected_title: cand.title
+            selected_doc_id: cand.doc_id || "",
+            selected_title: cand.title || "",
+            selected_lang_code: cand.lang_code || ""
           })
         });
         const data = await res.json();
+        if (data.ok && data.needs_choice && Array.isArray(data.candidates) && data.candidates.length) {
+          showSearchChoices(data.query || query, data.candidates, data.choice_type || "doc");
+          return;
+        }
         if (data.ok && data.items) {
           allItems = data.items;
           inlineInput.value = "";
@@ -1442,7 +1476,7 @@ document.getElementById("inlineSearchForm").addEventListener("submit", async (e)
     });
     const data = await res.json();
     if (data.ok && data.needs_choice && Array.isArray(data.candidates) && data.candidates.length > 0) {
-      showSearchChoices(data.query || q, data.candidates);
+      showSearchChoices(data.query || q, data.candidates, data.choice_type || "doc");
     } else if (data.ok && data.items) {
       allItems = data.items;
       inlineInput.value = "";

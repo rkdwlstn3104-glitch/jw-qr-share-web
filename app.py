@@ -86,15 +86,54 @@ DEFAULT_ITEMS = [
 
 LANG_CONFIG = {
     "ko": {"label": "한국어", "wtlocale": "KO", "wol": "https://wol.jw.org/ko/wol/s/r8/lp-ko", "doc_prefix": "https://wol.jw.org/ko/wol/d/r8/lp-ko/"},
-    "th": {"label": "태국어", "wtlocale": "SI", "wol": "https://wol.jw.org/th/wol/s/r113/lp-si", "doc_prefix": "https://wol.jw.org/th/wol/d/r113/lp-si/"},
-    "tl": {"label": "필리핀어", "wtlocale": "TG", "wol": "https://wol.jw.org/tl/wol/s/r27/lp-tg", "doc_prefix": "https://wol.jw.org/tl/wol/d/r27/lp-tg/"},
+    "en": {"label": "영어", "wtlocale": "E", "wol": "https://wol.jw.org/en/wol/s/r1/lp-e", "doc_prefix": "https://wol.jw.org/en/wol/d/r1/lp-e/"},
     "zh-hans": {"label": "중국어(간체)", "wtlocale": "CHS", "wol": "https://wol.jw.org/cmn-Hans/wol/s/r23/lp-chs", "doc_prefix": "https://wol.jw.org/cmn-Hans/wol/d/r23/lp-chs/"},
     "zh-hant": {"label": "중국어(번체)", "wtlocale": "CH", "wol": "https://wol.jw.org/cmn-Hant/wol/s/r24/lp-ch-rb", "doc_prefix": "https://wol.jw.org/cmn-Hant/wol/d/r24/lp-ch-rb/"},
-    "en": {"label": "영어", "wtlocale": "E", "wol": "https://wol.jw.org/en/wol/s/r1/lp-e", "doc_prefix": "https://wol.jw.org/en/wol/d/r1/lp-e/"},
     "ja": {"label": "일본어", "wtlocale": "J", "wol": "https://wol.jw.org/ja/wol/s/r7/lp-j", "doc_prefix": "https://wol.jw.org/ja/wol/d/r7/lp-j/"},
+    "th": {"label": "태국어", "wtlocale": "SI", "wol": "https://wol.jw.org/th/wol/s/r113/lp-si", "doc_prefix": "https://wol.jw.org/th/wol/d/r113/lp-si/"},
+    "tl": {"label": "필리핀어", "wtlocale": "TG", "wol": "https://wol.jw.org/tl/wol/s/r27/lp-tg", "doc_prefix": "https://wol.jw.org/tl/wol/d/r27/lp-tg/"},
     "vi": {"label": "베트남어", "wtlocale": "VT", "wol": "https://wol.jw.org/vi/wol/s/r47/lp-vt", "doc_prefix": "https://wol.jw.org/vi/wol/d/r47/lp-vt/"},
     "ru": {"label": "러시아어", "wtlocale": "U", "wol": "https://wol.jw.org/ru/wol/s/r2/lp-u", "doc_prefix": "https://wol.jw.org/ru/wol/d/r2/lp-u/"},
+    "id": {"label": "인도네시아어", "wtlocale": "IN", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=IN&docid="},
+    "mn": {"label": "몽골어", "wtlocale": "KHA", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=KHA&docid="},
+    "my": {"label": "미얀마어", "wtlocale": "BU", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=BU&docid="},
+    "km": {"label": "캄보디아어", "wtlocale": "CB", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=CB&docid="},
+    "ne": {"label": "네팔어", "wtlocale": "NP", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=NP&docid="},
+    "si": {"label": "신할리즈어", "wtlocale": "SN", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=SN&docid="},
+    "ta": {"label": "타밀어", "wtlocale": "TL", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=TL&docid="},
+    "uz": {"label": "우즈베크어", "wtlocale": "UZ", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=UZ&docid="},
+    "kk": {"label": "카자흐어", "wtlocale": "AZ", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=AZ&docid="},
+    "ky": {"label": "키르기스어", "wtlocale": "KZ", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=KZ&docid="},
+    "hi": {"label": "힌디어", "wtlocale": "HI", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=HI&docid="},
+    "bn": {"label": "벵골어", "wtlocale": "BE", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=BE&docid="},
+    "ur": {"label": "우르두어", "wtlocale": "UD", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=UD&docid="},
+    "pa": {"label": "펀자브어", "wtlocale": "PJ", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=PJ&docid="},
+    "ms": {"label": "말레이어", "wtlocale": "ML", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=ML&docid="},
+    "ceb": {"label": "세부아노어", "wtlocale": "CV", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=CV&docid="},
+    "ar": {"label": "아랍어", "wtlocale": "A", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=A&docid="},
+    "fa": {"label": "페르시아어", "wtlocale": "PR", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=PR&docid="},
+    "es": {"label": "스페인어", "wtlocale": "S", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=S&docid="},
+    "pt": {"label": "포르투갈어", "wtlocale": "T", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=T&docid="},
+    "fr": {"label": "프랑스어", "wtlocale": "F", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=F&docid="},
+    "de": {"label": "독일어", "wtlocale": "X", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=X&docid="},
+    "it": {"label": "이탈리아어", "wtlocale": "I", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=I&docid="},
+    "uk": {"label": "우크라이나어", "wtlocale": "K", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=K&docid="},
+    "tr": {"label": "튀르키예어", "wtlocale": "TK", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=TK&docid="},
+    "pl": {"label": "폴란드어", "wtlocale": "P", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=P&docid="},
+    "nl": {"label": "네덜란드어", "wtlocale": "O", "wol": "", "doc_prefix": "https://www.jw.org/open?wtlocale=O&docid="},
 }
+
+MULTI_LANG_COUNTRIES = [
+    ("우즈베키스탄", [("uz", "우즈베크어", "공식 언어"), ("ru", "러시아어", "통용 언어")]),
+    ("카자흐스탄", [("kk", "카자흐어", "공식 언어"), ("ru", "러시아어", "공식 언어")]),
+    ("키르기스스탄", [("ky", "키르기스어", "공식 언어"), ("ru", "러시아어", "공식 언어")]),
+    ("스리랑카", [("si", "신할리즈어(싱할라어)", "주요 언어"), ("ta", "타밀어", "공식 언어"), ("en", "영어", "통용 언어")]),
+    ("인도", [("hi", "힌디어", "공용어"), ("ta", "타밀어", "남부 언어"), ("en", "영어", "공용어")]),
+    ("싱가포르", [("en", "영어", "공용어"), ("zh-hans", "중국어(간체)", "주요 언어"), ("ms", "말레이어", "공용어")]),
+    ("말레이시아", [("ms", "말레이어", "공용어"), ("zh-hans", "중국어(간체)", "주요 언어"), ("en", "영어", "통용 언어")]),
+    ("캐나다", [("en", "영어", "공용어"), ("fr", "프랑스어", "공용어")]),
+    ("스위스", [("de", "독일어", "공용어"), ("fr", "프랑스어", "공용어"), ("it", "이탈리아어", "공용어")]),
+]
 
 BASIC_TOPIC_MAP = [
     (["군대", "병역", "전쟁", "입대"], "502013257", "pub-lffv_451_VIDEO", "여호와의 증인은 왜 군대에 가지 않나요?"),
@@ -859,23 +898,82 @@ def quick_search():
     raw_query = (body.get("query") or "").strip()
     selected_doc_id = (body.get("selected_doc_id") or "").strip()
     selected_title = (body.get("selected_title") or "").strip()
+    selected_lang_code = (body.get("selected_lang_code") or "").strip()
     if not raw_query:
         return jsonify(ok=False, error="검색할 주제를 입력해 주세요."), 400
 
-    lang_code = "ko"
+    lang_code = selected_lang_code if selected_lang_code in LANG_CONFIG else "ko"
     lang_keywords = [
+        ("인도네시아어", "id"), ("인도네시아", "id"),
+        ("우즈베크어", "uz"), ("카자흐어", "kk"), ("키르기스어", "ky"),
+        ("캄보디아어", "km"), ("크메르어", "km"), ("캄보디아", "km"),
+        ("미얀마어", "my"), ("버마어", "my"), ("미얀마", "my"),
+        ("몽골어", "mn"), ("몽골", "mn"),
+        ("네팔어", "ne"), ("네팔", "ne"),
+        ("신할리즈어", "si"), ("싱할라어", "si"),
+        ("타밀어", "ta"),
+        ("힌디어", "hi"),
+        ("벵골어", "bn"), ("방글라데시", "bn"),
+        ("우르두어", "ur"), ("파키스탄", "ur"),
+        ("펀자브어", "pa"),
+        ("말레이어", "ms"),
+        ("세부아노어", "ceb"),
+        ("아랍어", "ar"), ("이집트", "ar"), ("사우디", "ar"),
+        ("페르시아어", "fa"), ("이란", "fa"),
+        ("스페인어", "es"), ("멕시코", "es"), ("아르헨티나", "es"), ("콜롬비아", "es"), ("페루", "es"), ("칠레", "es"), ("스페인", "es"),
+        ("포르투갈어", "pt"), ("브라질", "pt"), ("포르투갈", "pt"),
+        ("프랑스어", "fr"), ("프랑스", "fr"),
+        ("독일어", "de"), ("독일", "de"),
+        ("이탈리아어", "it"), ("이탈리아", "it"),
+        ("우크라이나어", "uk"), ("우크라이나", "uk"),
+        ("튀르키예어", "tr"), ("터키어", "tr"), ("튀르키예", "tr"), ("터키", "tr"),
+        ("폴란드어", "pl"), ("폴란드", "pl"),
+        ("네덜란드어", "nl"), ("네덜란드", "nl"),
         ("태국어", "th"), ("태국", "th"),
-        ("필리핀어", "tl"), ("필리핀", "tl"), ("타갈로그어", "tl"), ("팔리핀어", "tl"),
-        ("중국어 번체", "zh-hant"), ("번체", "zh-hant"),
+        ("필리핀어", "tl"), ("타갈로그어", "tl"), ("팔리핀어", "tl"), ("필리핀", "tl"),
+        ("중국어 번체", "zh-hant"), ("번체", "zh-hant"), ("대만", "zh-hant"), ("홍콩", "zh-hant"),
         ("중국어 간체", "zh-hans"), ("중국어", "zh-hans"), ("중국", "zh-hans"),
-        ("영어", "en"), ("일본어", "ja"), ("베트남어", "vi"), ("러시아어", "ru"), ("한국어", "ko"),
+        ("영어", "en"), ("미국", "en"), ("영국", "en"), ("호주", "en"),
+        ("일본어", "ja"), ("일본", "ja"),
+        ("베트남어", "vi"), ("베트남", "vi"),
+        ("러시아어", "ru"), ("러시아", "ru"),
+        ("한국어", "ko"),
     ]
     topic = raw_query
-    for kw, code in lang_keywords:
-        if kw in topic:
-            lang_code = code
-            topic = topic.replace(kw, " ")
-            break
+    lang_explicit = bool(selected_lang_code and selected_lang_code in LANG_CONFIG)
+    if lang_explicit:
+        for cname, _ in MULTI_LANG_COUNTRIES:
+            if cname in topic:
+                topic = topic.replace(cname, " ")
+    else:
+        for kw, code in lang_keywords:
+            if kw in topic:
+                lang_code = code
+                lang_explicit = True
+                topic = topic.replace(kw, " ")
+                break
+
+    if not lang_explicit:
+        for cname, lang_opts in MULTI_LANG_COUNTRIES:
+            if cname in topic:
+                clean_topic = re.sub(r"[,./?!]+", " ", topic.replace(cname, " "))
+                clean_topic = re.sub(r"\s+", " ", clean_topic).strip() or raw_query
+                return jsonify(
+                    ok=True,
+                    needs_choice=True,
+                    choice_type="language",
+                    query=raw_query,
+                    candidates=[
+                        {
+                            "doc_id": "",
+                            "lang_code": lc,
+                            "title": f"{clean_topic} ({l_name})",
+                            "category": f"{cname} · {role}",
+                        }
+                        for lc, l_name, role in lang_opts
+                    ],
+                )
+
     topic = re.sub(r"[,./?!]+", " ", topic)
     topic = re.sub(r"\s+", " ", topic).strip() or raw_query
 
