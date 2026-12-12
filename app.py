@@ -796,10 +796,13 @@ def _extract_verses_from_html(page_html, book_num, chapter, verses):
     body_html = page_html[:cut]
     parts = []
     for v in verses:
-        vid = f"v{book_num:02d}{chapter:03d}{v:03d}"
-        idx = body_html.find(f'id="{vid}"')
-        if idx == -1:
-            idx = body_html.find(f"id='{vid}'")
+        idx = -1
+        for vid in (f"v{book_num}{chapter:03d}{v:03d}", f"v{book_num:02d}{chapter:03d}{v:03d}"):
+            idx = body_html.find(f'id="{vid}"')
+            if idx == -1:
+                idx = body_html.find(f"id='{vid}'")
+            if idx != -1:
+                break
         if idx == -1:
             continue
         gt = body_html.find(">", idx)
@@ -1050,7 +1053,7 @@ def quick_search():
                     vs = int(code[5:8])
                     ko_url, ko_txt = _fetch_scripture(b_num, ch, [vs], "KO")
                     if lang_code == "ko":
-                        return idx, ko_url, f"{idx}. {ref_title}\n{ko_txt or ko_url}"
+                        return idx, ko_url, f"{idx}. {ref_title}\n{ko_txt or '성구 제목을 누르면 본문을 바로 보실 수 있어요.'}"
                     t_url, t_txt = _fetch_scripture(b_num, ch, [vs], wtlocale)
                     block = f"{idx}. {ref_title}\n[한국어] {ko_txt}"
                     if t_txt:
@@ -1331,7 +1334,7 @@ def bible_chapter():
             if r.ok and r.url and not _is_jworg_homepage(r.url):
                 target_url = r.url
                 page_html = r.text
-                if f"v{book_num:02d}{chapter:03d}" in page_html:
+                if f"v{book_num}{chapter:03d}" in page_html or f"v{book_num:02d}{chapter:03d}" in page_html:
                     break
         except Exception:
             pass
@@ -1346,8 +1349,8 @@ def bible_chapter():
             cut = pos
     body_html = page_html[:cut]
 
-    prefix = f"v{book_num:02d}{chapter:03d}"
-    matches = list(re.finditer(rf'id=["\']({prefix}(\d{{3}}))["\']', body_html))
+    prefix_re = rf"v0?{book_num}{chapter:03d}"
+    matches = list(re.finditer(rf'id=["\']({prefix_re}(\d{{3}}))["\']', body_html))
     chapter_verses = []
     seen_v = set()
     for i, m in enumerate(matches):
