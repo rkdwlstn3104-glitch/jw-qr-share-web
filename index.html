@@ -126,6 +126,41 @@
   .pill-input::placeholder {
     color: var(--text-sub);
   }
+  .pill-mic-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .pill-mic-btn:hover {
+    background: var(--surface-sub);
+    color: var(--text);
+  }
+  .pill-mic-btn.listening {
+    background: #FEE2E2;
+    color: #DC2626;
+    animation: micPulse 1.2s ease-in-out infinite;
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill-mic-btn.listening {
+      background: rgba(220, 38, 38, 0.25);
+      color: #FCA5A5;
+    }
+  }
+  @keyframes micPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
   .pill-go-btn {
     appearance: none;
     border: none;
@@ -619,6 +654,13 @@
         <form class="search-pill-bar" id="inlineSearchForm">
           <button type="button" class="pill-plus-btn" id="toggleAddBtn" title="링크 직접 추가" aria-label="링크 직접 추가">+</button>
           <input class="pill-input" id="inlineQueryInput" type="search" enterkeyhint="search" placeholder="무엇을 알고 싶으세요?" autocomplete="off" required>
+          <button type="button" class="pill-mic-btn" id="voiceSearchBtn" title="말로 검색" aria-label="말로 검색">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
           <button type="submit" class="pill-go-btn" id="inlineSubmitBtn">검색</button>
         </form>
         <div class="pill-err" id="inlineSearchErr"></div>
@@ -1458,6 +1500,96 @@ function showSearchChoices(query, candidates, choiceType) {
     choiceList.appendChild(btn);
   });
   choicePanel.classList.add("open");
+}
+
+const voiceBtn = document.getElementById("voiceSearchBtn");
+let voiceRec = null;
+let isVoiceListening = false;
+
+if (voiceBtn) {
+  voiceBtn.addEventListener("click", () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      inlineErr.textContent = "이 화면에서는 마이크 버튼이 지원되지 않아요. 자판의 마이크를 누르거나 크롬·삼성 인터넷에서 열어 주세요.";
+      return;
+    }
+    if (isVoiceListening && voiceRec) {
+      try { voiceRec.stop(); } catch (_) {}
+      return;
+    }
+    inlineErr.textContent = "";
+    const rec = new SpeechRec();
+    voiceRec = rec;
+    rec.lang = "ko-KR";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    let finalTranscript = "";
+    let submitted = false;
+
+    rec.onstart = () => {
+      isVoiceListening = true;
+      voiceBtn.classList.add("listening");
+      voiceBtn.title = "듣는 중... (누르면 중지)";
+      inlineInput.placeholder = "말씀하세요...";
+    };
+
+    rec.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        const text = (res[0] && res[0].transcript) ? res[0].transcript : "";
+        if (res.isFinal) {
+          finalTranscript += text;
+        } else {
+          interim += text;
+        }
+      }
+      const combined = (finalTranscript + interim).trim();
+      if (combined) {
+        inlineInput.value = combined;
+      }
+      if (finalTranscript.trim() && !submitted) {
+        submitted = true;
+        try { rec.stop(); } catch (_) {}
+        const form = document.getElementById("inlineSearchForm");
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }
+    };
+
+    rec.onerror = (event) => {
+      const code = event && event.error;
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        inlineErr.textContent = "마이크 사용 권한을 허용해 주세요. (브라우저 주소창 왼쪽 설정에서 허용 가능)";
+      } else if (code === "no-speech") {
+        inlineErr.textContent = "목소리가 들리지 않았어요. 마이크를 다시 눌러 말씀해 주세요.";
+      } else if (code !== "aborted") {
+        inlineErr.textContent = "음성 인식을 잠시 쓰지 못했어요. 자판의 마이크를 눌러 보셔도 돼요.";
+      }
+    };
+
+    rec.onend = () => {
+      isVoiceListening = false;
+      voiceBtn.classList.remove("listening");
+      voiceBtn.title = "말로 검색";
+      inlineInput.placeholder = "무엇을 알고 싶으세요?";
+      if (!submitted && inlineInput.value.trim() && finalTranscript.trim()) {
+        submitted = true;
+        const form = document.getElementById("inlineSearchForm");
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }
+    };
+
+    try {
+      rec.start();
+    } catch (err) {
+      isVoiceListening = false;
+      voiceBtn.classList.remove("listening");
+      inlineInput.placeholder = "무엇을 알고 싶으세요?";
+      inlineErr.textContent = "마이크를 시작하지 못했어요. 다시 한 번 눌러 주세요.";
+    }
+  });
 }
 
 document.getElementById("inlineSearchForm").addEventListener("submit", async (e) => {
